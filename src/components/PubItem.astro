@@ -1,0 +1,28 @@
+---
+import type { Work } from '../lib/pubs';
+import { shortAuthors, typeLabel } from '../lib/pubs';
+import { type Lang, l } from '../lib/i18n';
+interface Props { lang: Lang; w: Work; showYear?: boolean }
+const { lang, w, showYear = false } = Astro.props;
+---
+<li class="pub" data-year={w.year} data-type={w.type} data-oa={w.oa ? '1' : '0'}>
+  <p class="pub-title"><a href={w.url} rel="noopener" target="_blank">{w.title}</a></p>
+  <p class="pub-authors">{shortAuthors(w.authors)}</p>
+  <p class="pub-meta">
+    {showYear && <span>{w.year}</span>}
+    {w.venue && <em>{w.venue}</em>}
+    <span class="tag">{l(lang, typeLabel[w.type] ?? { en: w.type, it: w.type })}</span>
+    {w.oa && <span class="tag tag--active oa">Open access</span>}
+  </p>
+</li>
+
+<style>
+  .pub { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .pub p { margin: 0; }
+  .pub-title { font-weight: 700; line-height: 1.4; }
+  .pub-title a { color: var(--ink); text-decoration: none; }
+  .pub-title a:hover { color: var(--teal-ink); text-decoration: underline; }
+  .pub-authors { font-size: .92rem; color: var(--ink-2); margin-top: .2rem !important; }
+  .pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; font-size: .9rem; margin-top: .4rem !important; color: var(--ink-2); }
+  .oa::before { display: none; }
+</style>

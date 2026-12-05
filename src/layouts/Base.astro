@@ -1,0 +1,266 @@
+---
+import '../styles/global.css';
+import { type Lang, langs, nav, href, asset, root, l, t } from '../lib/i18n';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** Percorso della pagina senza lingua, es. 'research/' ('' per la home) */
+  path: string;
+  title: string;
+  description: string;
+  image?: string;
+}
+const { lang, path, title, description, image = 'img/brand/hero.jpg' } = Astro.props;
+const fullTitle = path === '' ? `${title}` : `${title} · dpb lab`;
+const other = lang === 'en' ? 'it' : 'en';
+const current = (p: string) => path.startsWith(p);
+const siteUrl = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {/* Anteprima di vendita: non deve finire su Google. Da togliere nel sito definitivo. */}
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href={asset('favicon.png')} type="image/png" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <meta name="theme-color" content="#f6f1e7" />
+    {langs.map((lg) => <link rel="alternate" hreflang={lg} href={`${siteUrl}${href(lg, path)}`} />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${siteUrl}${asset(image)}`} />
+    <meta property="og:locale" content={lang === 'it' ? 'it_IT' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(lang, 'skip')}</a>
+
+    <div class="preview-banner">
+      <div class="wrap">
+        <span class="tag tag--demo">{t(lang, 'demo')}</span>
+        <span class="pb-long">{t(lang, 'previewBanner')}</span>
+        <span class="pb-short">{lang === 'it' ? 'Anteprima di redesign.' : 'Redesign preview.'}</span>
+        <a href={`${root()}proposta/`}>{t(lang, 'previewLink')}</a>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={href(lang)} aria-label="dpb lab – home">
+          <img src={asset('img/brand/mark.png')} alt="" width="56" height="36" />
+          <span class="brand-text">
+            <strong>dpb lab</strong>
+            <span>{t(lang, 'tagline')}</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label={lang === 'it' ? 'Principale' : 'Main'}>
+          <ul>
+            {nav.map((item) => (
+              <li><a href={href(lang, item.path)} aria-current={current(item.path) ? 'page' : undefined}>{l(lang, item.label)}</a></li>
+            ))}
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn--coral btn--sm families-btn" href={href(lang, 'participate/')}>{t(lang, 'families')}</a>
+          <a class="lang" href={href(other, path)} hreflang={other} lang={other} aria-label={other === 'it' ? 'Versione italiana' : 'English version'}>{other.toUpperCase()}</a>
+          <button class="menu-btn" aria-expanded="false" aria-controls="mobile-menu">
+            <span class="sr-only">{t(lang, 'menu')}</span>
+            <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <nav class="wrap" aria-label={lang === 'it' ? 'Menu mobile' : 'Mobile menu'}>
+        <ul>
+          <li><a href={href(lang)} aria-current={path === '' ? 'page' : undefined}>{lang === 'it' ? 'Il lab' : 'The lab'}</a></li>
+          {nav.map((item) => (
+            <li><a href={href(lang, item.path)} aria-current={current(item.path) ? 'page' : undefined}>{l(lang, item.label)}</a></li>
+          ))}
+        </ul>
+        <a class="btn btn--coral" href={href(lang, 'participate/')}>{t(lang, 'participate')}</a>
+        <p class="mobile-lang">
+          {langs.map((lg) => (
+            <a href={href(lg, path)} aria-current={lg === lang ? 'true' : undefined} lang={lg}>{lg === 'it' ? 'Italiano' : 'English'}</a>
+          ))}
+        </p>
+      </nav>
+    </div>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <img src={asset('img/brand/mark.png')} alt="dpb lab" width="84" height="55" class="footer-logo" />
+          <p class="footer-name">{t(lang, 'labName')}</p>
+          <p class="muted small">{t(lang, 'footerNote')}</p>
+        </div>
+        <div>
+          <h2 class="footer-h">{lang === 'it' ? 'Esplora' : 'Explore'}</h2>
+          <ul class="footer-links">
+            {nav.slice(0, 5).map((item) => <li><a href={href(lang, item.path)}>{l(lang, item.label)}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-h">{lang === 'it' ? 'Partecipa' : 'Get involved'}</h2>
+          <ul class="footer-links">
+            <li><a href={href(lang, 'participate/')}>{t(lang, 'participate')}</a></li>
+            <li><a href={href(lang, 'join/')}>{lang === 'it' ? 'Tesi, tirocini e dottorato' : 'Theses, internships & PhD'}</a></li>
+            <li><a href={href(lang, 'media/')}>{lang === 'it' ? 'Stampa e media' : 'Press & media'}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-h">{lang === 'it' ? 'Contatti' : 'Contact'}</h2>
+          <address>
+            Via Agostino Bassi 21<br />27100 Pavia (PV), Italia<br />
+            <a href="mailto:dpb.lab@unipv.it">dpb.lab@unipv.it</a><br />
+            <a href="tel:+390382380287">+39 0382 380 287</a>
+          </address>
+          <div class="socials">
+            <a href="https://www.instagram.com/dpb.lab/" aria-label="Instagram"><Icon name="instagram" /></a>
+            <a href="https://twitter.com/dpblab" aria-label="X (Twitter)"><Icon name="x" /></a>
+            <a href="https://open.spotify.com/show/033dAy3whm50iXfLUlsgkS" aria-label="Spotify – alias podcast"><Icon name="spotify" /></a>
+          </div>
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        <p class="small muted">{t(lang, 'privacy')}</p>
+        <p class="small muted">© {new Date().getFullYear()} dpb lab</p>
+      </div>
+    </footer>
+
+    <button class="back-top" aria-label={lang === 'it' ? 'Torna su' : 'Back to top'}><Icon name="arrow-up" /></button>
+
+    <script>
+      // Menu mobile
+      const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+      const menu = document.getElementById('mobile-menu')!;
+      const setOpen = (open: boolean) => {
+        btn.setAttribute('aria-expanded', String(open));
+        menu.style.top = `${document.querySelector('.site-header')!.getBoundingClientRect().bottom}px`;
+        menu.hidden = !open;
+        document.documentElement.classList.toggle('menu-open', open);
+      };
+      btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+      window.matchMedia('(min-width: 1100px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+
+      // Torna su
+      const top = document.querySelector<HTMLButtonElement>('.back-top')!;
+      const onScroll = () => top.classList.toggle('show', window.scrollY > 900);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      top.addEventListener('click', () => window.scrollTo({ top: 0 }));
+
+      // Contenuti esterni caricati solo dopo il clic (niente cookie di terze parti prima)
+      document.querySelectorAll<HTMLButtonElement>('[data-embed]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const f = document.createElement('iframe');
+          f.src = b.dataset.embed!;
+          f.title = b.dataset.title || '';
+          f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+          f.loading = 'lazy';
+          b.parentElement!.replaceChildren(f);
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--ink); color: #fff; padding: .75rem 1rem; }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  .preview-banner { background: var(--ink); color: var(--cream); font-size: .85rem; }
+  .preview-banner .wrap { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; justify-content: center; padding-block: .45rem; text-align: center; }
+  .preview-banner a { color: #fff; font-weight: 700; }
+  .preview-banner .tag { padding: .1rem .5rem; font-size: .72rem; }
+  .pb-long { display: none; }
+  @media (min-width: 640px) { .pb-long { display: inline; } .pb-short { display: none; } }
+
+  .site-header {
+    position: sticky; top: 0; z-index: 40; background: rgb(246 241 231 / .9); backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner { display: flex; align-items: center; gap: 1rem; min-height: var(--header-h); }
+  .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--ink); margin-right: auto; }
+  .brand img { width: 52px; height: auto; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-text strong { font-family: var(--font-head); font-size: 1.25rem; font-weight: 650; }
+  .brand-text span { font-size: .78rem; color: var(--ink-2); }
+  @media (max-width: 380px) { .brand-text span { display: none; } }
+
+  .main-nav { display: none; }
+  .main-nav ul { display: flex; gap: .15rem; list-style: none; margin: 0; padding: 0; }
+  .main-nav a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .7rem; border-radius: 999px;
+    text-decoration: none; color: var(--ink); font-weight: 600; font-size: .98rem;
+  }
+  .main-nav a:hover { background: var(--cream-2); color: var(--ink); }
+  .main-nav a[aria-current='page'] { background: var(--teal-soft); color: var(--teal-ink); }
+
+  .header-actions { display: flex; align-items: center; gap: .5rem; }
+  .btn--sm { min-height: 42px; padding: .45rem 1rem; font-size: .92rem; }
+  .families-btn { display: none; }
+  .lang {
+    display: inline-grid; place-content: center; min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line);
+    text-decoration: none; color: var(--ink); font-weight: 700; font-size: .85rem; background: var(--paper);
+  }
+  .menu-btn { width: 48px; height: 48px; border: 0; background: var(--ink); border-radius: 50%; cursor: pointer; display: grid; place-content: center; }
+  .burger { display: grid; gap: 5px; width: 20px; }
+  .burger span { height: 2px; background: var(--cream); border-radius: 2px; transition: transform .2s, opacity .2s; }
+  .menu-btn[aria-expanded='true'] .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .burger span:nth-child(2) { opacity: 0; }
+  .menu-btn[aria-expanded='true'] .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  @media (min-width: 640px) { .families-btn { display: inline-flex; } }
+  @media (min-width: 1100px) {
+    .main-nav { display: block; }
+    .menu-btn { display: none; }
+    .brand-text span { display: none; }
+  }
+  @media (min-width: 1240px) { .brand-text span { display: block; } }
+
+  .mobile-menu {
+    position: fixed; inset: var(--header-h) 0 0 0; z-index: 45; background: var(--cream); overflow-y: auto;
+    padding-block: 1.5rem 3rem;
+  }
+  :global(html.menu-open) { overflow: hidden; }
+  .mobile-menu ul { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+  .mobile-menu li a {
+    display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line);
+    font-family: var(--font-head); font-size: 1.6rem; color: var(--ink); text-decoration: none;
+  }
+  .mobile-menu li a[aria-current='page'] { color: var(--teal-ink); }
+  .mobile-menu .btn { width: 100%; }
+  .mobile-lang { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .mobile-lang a { font-weight: 700; color: var(--ink-2); }
+  .mobile-lang a[aria-current='true'] { color: var(--ink); text-decoration: none; }
+
+  .site-footer { background: var(--ink); color: #e9e4da; padding-top: clamp(2.5rem, 6vw, 4rem); margin-top: 0; }
+  .site-footer a { color: #fff; }
+  .site-footer .muted { color: #b9b3a8; }
+  .footer-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .footer-logo { width: 84px; filter: brightness(1.15); background: var(--cream); padding: .5rem; border-radius: 12px; margin-bottom: 1rem; }
+  .footer-name { font-family: var(--font-head); font-size: 1.2rem; color: #fff; margin-bottom: .25rem; }
+  .footer-h { font-family: var(--font-body); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--teal); margin-bottom: .8rem; }
+  .footer-links { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+  .footer-links a { text-decoration: none; display: inline-block; padding-block: .2rem; }
+  .footer-links a:hover { text-decoration: underline; }
+  address { font-style: normal; line-height: 1.8; }
+  .socials { display: flex; gap: .5rem; margin-top: 1rem; }
+  .socials a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; background: rgb(255 255 255 / .08); }
+  .socials a:hover { background: var(--coral); }
+  .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; border-top: 1px solid rgb(255 255 255 / .12); margin-top: 2.5rem; padding-block: 1.25rem 1.5rem; }
+  .footer-bottom p { margin: 0; }
+</style>

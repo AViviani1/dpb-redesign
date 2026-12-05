@@ -1,0 +1,119 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import { type Lang, langPaths, l, t } from '../../../lib/i18n';
+import { areas, projects } from '../../../data/projects';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+const sorted = [...projects].sort((a, b) => b.end - a.end || b.start - a.start);
+---
+<Base
+  lang={lang}
+  path="research/"
+  title={it ? 'Progetti di ricerca' : 'Research projects'}
+  description={it
+    ? 'Stress e cure precoci, neuroscienze dello stare insieme, sostegno alla genitorialità: i progetti di ricerca del dpb lab, con finanziamenti e responsabili.'
+    : 'Early stress and care, social neuroscience of togetherness, parenting support: the dpb lab research projects, with funding and project leads.'}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">{it ? 'Ricerca' : 'Research'}</p>
+      <h1>{it ? 'Esplorare lo spazio tra noi' : 'Exploring the space between'}</h1>
+      <p class="lead">
+        {it
+          ? 'La missione del lab è esplorare uno spazio apparentemente vuoto, dove si costruiscono e si nascondono i significati psicobiologici più profondi che plasmano chi diventiamo. Con un focus sui primi mille giorni, la ricerca segue tre strade.'
+          : 'The mission of the lab is to explore an apparently empty space, where the deeper psychobiological meanings that shape who we become are built and hidden. With a focus on the first thousand days, our research follows three paths.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section--tight areas-wrap">
+    <div class="wrap">
+      <ol class="areas">
+        {areas.map((a, i) => (
+          <li>
+            <span class={`num a${i}`}><Icon name={a.icon} size={24} /></span>
+            <div>
+              <h2 class="h3">{l(lang, a.title)}</h2>
+              <p class="muted">{l(lang, a.text)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="toolbar">
+        <h2>{it ? 'Progetti' : 'Projects'} <span class="count" data-count>{projects.length}</span></h2>
+        <div class="filters" role="group" aria-label={it ? 'Filtra per area' : 'Filter by area'}>
+          <button class="chip" data-filter-area="all" aria-pressed="true">{t(lang, 'all')}</button>
+          {areas.map((a) => (
+            <button class="chip" data-filter-area={a.id} aria-pressed="false">{l(lang, a.short)}</button>
+          ))}
+        </div>
+        <div class="filters" role="group" aria-label={it ? 'Filtra per stato' : 'Filter by status'}>
+          <button class="chip" data-filter-status="all" aria-pressed="true">{it ? 'Tutti gli stati' : 'Any status'}</button>
+          <button class="chip" data-filter-status="active" aria-pressed="false">{t(lang, 'active')}</button>
+          <button class="chip" data-filter-status="done" aria-pressed="false">{it ? 'Conclusi' : 'Completed'}</button>
+        </div>
+      </div>
+      <div class="grid grid--3" data-projects>
+        {sorted.map((p) => <ProjectCard lang={lang} p={p} />)}
+      </div>
+      <p class="empty muted" hidden data-empty>{it ? 'Nessun progetto con questi filtri.' : 'No projects match these filters.'}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const state = { area: 'all', status: 'all' };
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-projects] > article')];
+  const count = document.querySelector('[data-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+
+  function apply() {
+    let n = 0;
+    for (const c of cards) {
+      const ok = (state.area === 'all' || c.dataset.area === state.area) && (state.status === 'all' || c.dataset.status === state.status);
+      c.hidden = !ok;
+      if (ok) n++;
+    }
+    count.textContent = String(n);
+    empty.hidden = n > 0;
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-area]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterArea === state.area)));
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-status]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterStatus === state.status)));
+    const url = new URL(location.href);
+    state.area === 'all' ? url.searchParams.delete('area') : url.searchParams.set('area', state.area);
+    history.replaceState(null, '', url);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-filter-area]').forEach((b) => b.addEventListener('click', () => { state.area = b.dataset.filterArea!; apply(); }));
+  document.querySelectorAll<HTMLButtonElement>('[data-filter-status]').forEach((b) => b.addEventListener('click', () => { state.status = b.dataset.filterStatus!; apply(); }));
+
+  const fromUrl = new URLSearchParams(location.search).get('area');
+  if (fromUrl) { state.area = fromUrl; apply(); document.getElementById('projects')?.scrollIntoView(); }
+</script>
+
+<style>
+  .areas-wrap { padding-top: 0; }
+  .areas { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .areas li { display: flex; gap: 1rem; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
+  .areas p { margin: 0; }
+  .h3 { font-size: 1.2rem; margin-bottom: .3rem; }
+  .num { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-content: center; }
+  .a0 { background: var(--coral-soft); color: var(--coral-ink); }
+  .a1 { background: var(--teal-soft); color: var(--teal-ink); }
+  .a2 { background: #f1e6c8; color: #7a5a12; }
+  @media (min-width: 900px) { .areas { grid-template-columns: repeat(3, 1fr); } }
+
+  .toolbar { margin-bottom: 1rem; }
+  .toolbar h2 { display: flex; align-items: center; gap: .75rem; }
+  .count { font-family: var(--font-body); font-size: 1rem; background: var(--ink); color: var(--cream); border-radius: 999px; padding: .15rem .7rem; }
+  .filters { margin-bottom: .75rem; }
+  .empty { padding: 2rem 0; }
+</style>

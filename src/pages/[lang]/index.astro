@@ -1,0 +1,259 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import PubItem from '../../components/PubItem.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { type Lang, langPaths, href, asset, l, t, fmtCompact } from '../../lib/i18n';
+import { areas, projects } from '../../data/projects';
+import { staff, students } from '../../data/people';
+import { news, sdgs } from '../../data/content';
+import { works } from '../../lib/pubs';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+
+const active = projects.filter((p) => p.end >= 2026);
+const funding = active.reduce((s, p) => s + (p.budget ?? 0), 0);
+const pubsSince2020 = works.filter((w) => w.year >= 2020).length;
+const latest = works.slice(0, 5);
+const fmtDate = (d: string) => {
+  const [y, m] = d.split('-').map(Number);
+  return m ? new Date(y, m - 1).toLocaleDateString(it ? 'it-IT' : 'en-GB', { month: 'long', year: 'numeric' }) : String(y);
+};
+---
+<Base
+  lang={lang}
+  path=""
+  title={it ? 'dpb lab · Laboratorio di Psicobiologia dello Sviluppo – Pavia' : 'dpb lab · Developmental Psychobiology Lab – Pavia'}
+  description={it
+    ? 'Studiamo come le relazioni umane plasmano lo sviluppo, dalla gravidanza ai primi mille giorni. Fondazione IRCCS Mondino e Università di Pavia.'
+    : 'We study how human relationships shape development, from pregnancy through the first thousand days. IRCCS Mondino Foundation & University of Pavia.'}
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">{it ? 'Fondazione IRCCS Mondino · Università di Pavia' : 'IRCCS Mondino Foundation · University of Pavia'}</p>
+        <h1>{it ? <>Esploratori dello <em>spazio tra noi</em></> : <>Explorers of the <em>space between</em></>}</h1>
+        <p class="lead">
+          {it
+            ? 'Studiamo come ciò che accade tra noi – le relazioni umane – plasma ciò che accade dentro di noi: le connessioni neurobiologiche alla base dello sviluppo, del comportamento e della salute.'
+            : 'We study how what happens between us – human relationships – shapes what happens inside us: the neurobiological connections that underlie development, behavior and health.'}
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={href(lang, 'research/')}>{it ? 'La nostra ricerca' : 'Our research'} <Icon name="arrow-right" size={18} /></a>
+          <a class="btn btn--ghost" href={href(lang, 'participate/')}>{t(lang, 'participate')}</a>
+        </div>
+        <p class="director">
+          <img src={asset('img/people/livio-provenzi.webp')} alt="" width="44" height="44" />
+          <span>{it ? 'Direttore del lab' : 'Lab director'} <a href={href(lang, 'people/livio-provenzi/')}>Prof. Livio Provenzi</a></span>
+        </p>
+      </div>
+      <div class="hero-art">
+        <img src={asset('img/brand/hero.webp')} alt={it ? 'Illustrazione: un genitore e un bambino si guardano, tra neuroni e filamenti di DNA' : 'Illustration: a parent and an infant look at each other, surrounded by neurons and DNA strands'} width="900" height="470" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMERI -->
+  <section class="stats-wrap">
+    <div class="wrap">
+      <dl class="stats">
+        <div><dt>{it ? 'progetti in corso' : 'active projects'}</dt><dd>{active.length}</dd></div>
+        <div><dt>{it ? 'di finanziamenti attivi' : 'in active funding'}</dt><dd>{fmtCompact(funding, lang)}</dd></div>
+        <div><dt>{it ? 'pubblicazioni dal 2020' : 'publications since 2020'}</dt><dd>{pubsSince2020}</dd></div>
+        <div><dt>{it ? 'ricercatori e studenti' : 'researchers & students'}</dt><dd>{staff.length + students.length}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- CHI SIAMO -->
+  <section class="section">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">{it ? 'Il lab' : 'The lab'}</p>
+        <h2>{it ? 'All’incrocio tra relazioni e biologia' : 'Where relationships meet biology'}</h2>
+      </div>
+      <div class="prose">
+        <p>
+          {it
+            ? 'Il Laboratorio di Psicobiologia dello Sviluppo lavora all’incrocio tra scienze del comportamento, infant research, neuroendocrinologia, epigenetica comportamentale e neuroscienze.'
+            : 'At the Developmental Psychobiology Lab we conduct research at the crossroads of behavioral sciences, infant research, neuroendocrinology, behavioral epigenetics and neuroscience.'}
+        </p>
+        <p>
+          {it
+            ? 'Studiamo le dimensioni multi-omiche dello sviluppo tipico e atipico – nascita pretermine, deficit sensoriali, condizioni del neurosviluppo e altre alterazioni ambientali – con un’attenzione speciale ai primi mille giorni di vita come periodo sensibile e al ruolo dell’interazione genitore-bambino nei processi di costruzione di significato.'
+            : 'We are especially interested in the multi-omic dimensions of early typical and atypical development – including preterm birth, sensory deficits, neurodevelopmental conditions and other environmental alterations – with specific attention to the first thousand days of life as a sensitive period and to the role of early parent-child interaction in psychobiological meaning-making.'}
+        </p>
+        <div class="callout">
+          <span class="big">1000</span>
+          <span>{it ? 'giorni: dal concepimento ai due anni, il periodo in cui le relazioni lasciano le impronte più profonde.' : 'days: from conception to age two, the window in which relationships leave the deepest footprints.'}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AREE -->
+  <section class="section section--paper">
+    <div class="wrap">
+      <SectionHead eyebrow={it ? 'Aree di ricerca' : 'Research areas'} title={it ? 'Tre strade, una domanda' : 'Three paths, one question'} text={it ? 'Come si costruiscono, nello spazio apparentemente vuoto tra le persone, i significati psicobiologici che ci rendono chi siamo?' : 'How are the psychobiological meanings that make us who we are built in the apparently empty space between people?'} />
+      <div class="grid grid--3">
+        {areas.map((a, i) => (
+          <a class="card card--link area" href={`${href(lang, 'research/')}?area=${a.id}`}>
+            <span class={`area-icon a${i}`}><Icon name={a.icon} size={28} /></span>
+            <h3>{l(lang, a.title)}</h3>
+            <p class="muted">{l(lang, a.text)}</p>
+            <span class="count">{projects.filter((p) => p.area === a.id).length} {it ? 'progetti' : 'projects'} <Icon name="arrow-right" size={16} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGETTI -->
+  <section class="section">
+    <div class="wrap">
+      <SectionHead eyebrow={it ? 'Progetti in corso' : 'Ongoing projects'} title={it ? 'Su cosa stiamo lavorando' : 'What we are working on'}>
+        <a class="all" href={href(lang, 'research/')}>{t(lang, 'allProjects')} <Icon name="arrow-right" size={16} /></a>
+      </SectionHead>
+      <div class="grid grid--3">
+        {active.slice(0, 6).map((p) => <ProjectCard lang={lang} p={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="section section--teal">
+    <div class="wrap">
+      <SectionHead eyebrow="News" title={it ? 'Dal lab' : 'From the lab'}>
+        <p class="small"><span class="tag tag--demo">Demo</span> {it ? 'Sezione che il lab aggiornerà in autonomia. Le notizie qui sono tratte da informazioni già pubbliche.' : 'A section the lab will update on its own. Items are based on information already public.'}</p>
+      </SectionHead>
+      <div class="grid grid--3">
+        {news.map((n) => (
+          <article class="card news">
+            <p class="news-date">{fmtDate(n.date)}</p>
+            <h3>{l(lang, n.title)}</h3>
+            <p class="muted">{l(lang, n.text)}</p>
+            {n.link && <a class="stretched-link" href={href(lang, n.link)}>{t(lang, 'readMore')} <Icon name="arrow-right" size={16} /></a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBBLICAZIONI -->
+  <section class="section">
+    <div class="wrap pubs-grid">
+      <div>
+        <p class="eyebrow">{it ? 'Pubblicazioni' : 'Publications'}</p>
+        <h2>{it ? 'Ultimi articoli' : 'Latest papers'}</h2>
+        <p class="muted">{it ? 'Aggiornate automaticamente da OpenAlex: nessuno deve più copiarle a mano.' : 'Updated automatically from OpenAlex – nobody has to copy them by hand anymore.'}</p>
+        <a class="btn btn--ghost" href={href(lang, 'publications/')}>{t(lang, 'allPubs')} ({works.length})</a>
+      </div>
+      <ul class="pub-list">
+        {latest.map((w) => <PubItem lang={lang} w={w} showYear />)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section--paper">
+    <div class="wrap grid grid--2">
+      <div class="cta cta--coral">
+        <Icon name="baby" size={36} />
+        <h2>{it ? 'Siete genitori?' : 'Are you a parent?'}</h2>
+        <p>{it ? 'Le nostre ricerche esistono grazie alle famiglie che scelgono di partecipare. Scoprite come funziona una visita al lab: è gratuita e pensata a misura di bambino.' : 'Our research exists thanks to the families who choose to take part. Find out what a visit to the lab looks like: it is free and designed around your child.'}</p>
+        <a class="btn btn--primary" href={href(lang, 'participate/')}>{t(lang, 'participate')}</a>
+      </div>
+      <div class="cta cta--teal">
+        <Icon name="graduation" size={36} />
+        <h2>{it ? 'Vuoi fare ricerca con noi?' : 'Want to do research with us?'}</h2>
+        <p>{it ? 'Tesi magistrali, tirocini, dottorato e periodi di visiting: più di 50 studenti da tutto il mondo sono passati dal lab.' : 'Master’s theses, internships, PhD positions and visiting periods: more than 50 students from all over the world have trained in the lab.'}</p>
+        <a class="btn btn--primary" href={href(lang, 'join/')}>{it ? 'Unisciti a noi' : 'Join us'}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SDG & PARTNER -->
+  <section class="section section--tight">
+    <div class="wrap sdg-row">
+      <div>
+        <p class="eyebrow">{it ? 'Agenda 2030 ONU' : 'UN Agenda 2030'}</p>
+        <h2 class="h3">{it ? 'Contribuiamo agli Obiettivi di Sviluppo Sostenibile' : 'We contribute to the Sustainable Development Goals'}</h2>
+      </div>
+      <ul class="sdgs">
+        {sdgs.map((s) => <li><img src={asset(`img/${s.img}`)} alt={`SDG ${s.n}: ${s.name}`} width="88" height="88" loading="lazy" /></li>)}
+      </ul>
+    </div>
+    <div class="wrap partners">
+      <figure><img src={asset('img/brand/mondino.webp')} alt="" width="160" height="110" loading="lazy" /><figcaption>{it ? 'Fondazione IRCCS Mondino' : 'IRCCS Mondino Foundation'}<br /><span class="muted small">{it ? 'Centro di Neuroscienze Pediatriche' : 'Pediatric Neuroscience Center'}</span></figcaption></figure>
+      <figure><img src={asset('img/brand/unipv.webp')} alt="" width="160" height="110" loading="lazy" /><figcaption>{it ? 'Università di Pavia' : 'University of Pavia'}<br /><span class="muted small">{it ? 'Dipartimento di Scienze del Sistema Nervoso e del Comportamento' : 'Department of Brain and Behavioral Sciences'}</span></figcaption></figure>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3rem); overflow: hidden; }
+  .hero-grid { display: grid; gap: 2rem; align-items: center; }
+  .hero h1 { max-width: 14ch; }
+  .hero h1 em { font-style: italic; color: var(--teal-ink); font-weight: 500; }
+  .hero .lead { margin-bottom: 1.75rem; }
+  .director { display: flex; align-items: center; gap: .75rem; margin-top: 1.75rem; font-size: .95rem; color: var(--ink-2); }
+  .director img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--paper); box-shadow: 0 0 0 2px var(--teal-soft); }
+  .director a { font-weight: 700; }
+  .hero-art img { width: 100%; border-radius: 28px; box-shadow: var(--shadow); }
+  @media (min-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr 1.1fr; gap: 3.5rem; }
+    .hero-art { margin-right: calc(-1 * var(--gutter)); }
+    .hero-art img { border-radius: 28px 0 0 28px; }
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .stats div { background: var(--paper); padding: 1.1rem 1.25rem; display: flex; flex-direction: column-reverse; }
+  .stats dd { margin: 0; font-family: var(--font-head); font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 600; color: var(--teal-ink); line-height: 1.1; }
+  .stats dt { font-size: .92rem; color: var(--ink-2); }
+  @media (min-width: 760px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+
+  .about { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .about { grid-template-columns: 1fr 1.4fr; gap: 4rem; } }
+  .callout { display: flex; gap: 1rem; align-items: center; background: var(--coral-soft); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-top: 1.5rem; }
+  .callout .big { font-family: var(--font-head); font-size: 2.6rem; font-weight: 700; color: var(--coral-ink); line-height: 1; }
+
+  .area { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .area-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-content: center; margin-bottom: 1rem; }
+  .a0 { background: var(--coral-soft); color: var(--coral-ink); }
+  .a1 { background: var(--teal-soft); color: var(--teal-ink); }
+  .a2 { background: #f1e6c8; color: #7a5a12; }
+  .area .count { margin-top: auto; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; color: var(--teal-ink); }
+
+  .section-head .all { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; }
+
+  .news { display: flex; flex-direction: column; }
+  .news-date { font-weight: 700; font-size: .85rem; color: var(--coral-ink); text-transform: capitalize; margin-bottom: .4rem; }
+  .stretched-link { margin-top: auto; font-weight: 700; display: inline-flex; gap: .35rem; align-items: center; }
+  .stretched-link::after { content: ''; position: absolute; inset: 0; }
+
+  .pubs-grid { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .pubs-grid { grid-template-columns: 1fr 2fr; gap: 4rem; } }
+  .pub-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+
+  .cta { border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 2.5rem); display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
+  .cta p { margin-bottom: 1.25rem; }
+  .cta--coral { background: var(--coral-soft); }
+  .cta--coral :global(svg) { color: var(--coral-ink); }
+  .cta--teal { background: var(--teal-soft); }
+  .cta--teal :global(svg) { color: var(--teal-ink); }
+  .cta h2 { margin-top: .75rem; }
+
+  .sdg-row { display: grid; gap: 1.25rem; align-items: center; }
+  .h3 { font-size: clamp(1.2rem, 2.6vw, 1.5rem); }
+  .sdgs { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+  .sdgs img { width: 72px; height: 72px; border-radius: 8px; }
+  @media (min-width: 900px) { .sdg-row { grid-template-columns: 1fr 1.4fr; } .sdgs { justify-content: flex-end; } .sdgs img { width: 84px; height: 84px; } }
+  .partners { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .partners figure { display: flex; gap: 1rem; align-items: center; margin: 0; }
+  .partners img { width: 120px; height: 80px; object-fit: cover; border-radius: 12px; }
+  .partners figcaption { font-weight: 700; line-height: 1.35; }
+</style>

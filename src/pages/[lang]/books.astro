@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { type Lang, langPaths, asset, l } from '../../lib/i18n';
+import { books } from '../../data/content';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+---
+<Base
+  lang={lang}
+  path="books/"
+  title={it ? 'I nostri libri' : 'Our books'}
+  description={it ? 'I libri del dpb lab su psicobiologia dello sviluppo, epigenetica comportamentale e cura centrata sulla famiglia.' : 'Books by the dpb lab on developmental psychobiology, behavioral epigenetics and family-centered care.'}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">{it ? 'Libri' : 'Books'}</p>
+      <h1>{it ? 'Abbiamo scritto libri' : 'We wrote books'}</h1>
+      <p class="lead">{it ? 'Manuali e volumi collettanei per studenti, clinici e ricercatori.' : 'Textbooks and edited volumes for students, clinicians and researchers.'}</p>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap books">
+      {books.map((b) => (
+        <article class="book">
+          <div class="cover"><img src={asset(`img/${b.cover}`)} alt={`${it ? 'Copertina di' : 'Cover of'} ${b.title}`} width="300" height="450" loading="lazy" /></div>
+          <div class="info">
+            <p class="meta"><span class="tag">{b.year}</span> <span class="tag">{b.publisher}</span> <span class="tag" title={it ? 'Lingua' : 'Language'}>{b.lang}</span></p>
+            <h2>{b.title}</h2>
+            <p class="subtitle">{b.subtitle}</p>
+            <p class="authors">{b.authors}</p>
+            <p class="muted">{l(lang, b.text)}</p>
+            <a class="btn btn--primary" href={b.url} rel="noopener" target="_blank">{it ? 'Acquista' : 'Buy'} <Icon name="external" size={18} /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <div class="section--tight"></div>
+</Base>
+
+<style>
+  .books { display: grid; gap: clamp(2rem, 5vw, 3.5rem); }
+  .book { display: grid; gap: 1.25rem; grid-template-columns: 110px 1fr; align-items: start; padding-bottom: clamp(2rem, 5vw, 3.5rem); border-bottom: 1px solid var(--line); }
+  .cover img { width: 100%; border-radius: 6px; box-shadow: 0 2px 4px rgb(0 0 0 / .1), 0 14px 30px rgb(0 0 0 / .15); background: var(--paper); }
+  .info h2 { font-size: clamp(1.35rem, 3.4vw, 2rem); margin: .6rem 0 .2rem; }
+  .subtitle { font-family: var(--font-head); font-style: italic; color: var(--ink-2); margin-bottom: .5rem; }
+  .authors { font-weight: 700; color: var(--teal-ink); }
+  .meta { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0; }
+  @media (max-width: 560px) { .book { grid-template-columns: 1fr; } .cover { width: 150px; } }
+  @media (min-width: 760px) { .book { grid-template-columns: 220px 1fr; gap: 3rem; } }
+</style>

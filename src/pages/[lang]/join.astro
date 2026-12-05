@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { type Lang, langPaths, href, asset } from '../../lib/i18n';
+import { testimonials, gallery } from '../../data/content';
+import { alumni, visiting } from '../../data/people';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+
+const roles = [
+  {
+    icon: 'graduation',
+    title: it ? 'Tesi magistrale' : 'Master’s thesis',
+    text: it ? 'Per studenti dei corsi magistrali in Psicologia e in Psychology, Neuroscience and Human Sciences dell’Università di Pavia. Partecipi a tutte le fasi di uno studio, dalla raccolta dati all’analisi.' : 'For students of the MSc in Psychology and in Psychology, Neuroscience and Human Sciences at the University of Pavia. You take part in every stage of a study, from data collection to analysis.',
+  },
+  {
+    icon: 'users',
+    title: it ? 'Tirocinio' : 'Internship',
+    text: it ? 'Tirocini pre e post lauream nei progetti in corso: osservazione dell’interazione genitore-bambino, valutazioni dello sviluppo, gestione dei dati.' : 'Pre- and post-graduate internships within ongoing projects: parent-infant interaction coding, developmental assessments, data management.',
+  },
+  {
+    icon: 'doc',
+    title: it ? 'Dottorato' : 'PhD',
+    text: it ? 'Posizioni di dottorato all’Università di Pavia, legate ai progetti finanziati del lab. Le opportunità aperte vengono pubblicate qui e sui nostri canali social.' : 'PhD positions at the University of Pavia, linked to the lab’s funded projects. Open calls are posted here and on our social channels.',
+  },
+  {
+    icon: 'globe',
+    title: 'Visiting',
+    text: it ? `Periodi di ricerca per dottorandi e ricercatori di altre università: ${visiting.length} visiting scholar dal 2022, da New York a Toronto.` : `Research stays for PhD students and researchers from other universities: ${visiting.length} visiting scholars since 2022, from New York to Toronto.`,
+  },
+];
+---
+<Base
+  lang={lang}
+  path="join/"
+  title={it ? 'Unisciti al lab' : 'Join the lab'}
+  description={it ? 'Tesi, tirocini, dottorato e visiting al Laboratorio di Psicobiologia dello Sviluppo di Pavia, con le storie di chi è passato dal lab.' : 'Theses, internships, PhD and visiting positions at the Developmental Psychobiology Lab in Pavia, with stories from our alumni.'}
+>
+  <section class="page-head">
+    <div class="wrap head-grid">
+      <div>
+        <p class="eyebrow">{it ? 'Unisciti a noi' : 'Join us'}</p>
+        <h1>{it ? 'Cresci nella scienza, insieme a noi' : 'Grow up in science, with us'}</h1>
+        <p class="lead">{it ? `Più di ${alumni.length} studenti da tutto il mondo hanno fatto ricerca nel lab. Oggi sono dottorandi e ricercatori in Italia, Francia, Germania e oltre.` : `More than ${alumni.length} students from all over the world have done research in the lab. Today they are PhD candidates and researchers in Italy, France, Germany and beyond.`}</p>
+        <a class="btn btn--coral" href="mailto:dpb.lab@unipv.it?subject=Application"><Icon name="mail" size={18} /> {it ? 'Invia la tua candidatura' : 'Send your application'}</a>
+      </div>
+      <div class="mosaic" aria-hidden="true">
+        {[2, 6, 15, 8].map((i) => <img src={asset(`img/${gallery[i]}`)} alt="" width="300" height="300" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <h2>{it ? 'Le opportunità' : 'Opportunities'}</h2>
+      <p class="small"><span class="tag tag--demo">Demo</span> {it ? 'Requisiti e scadenze da definire con il lab.' : 'Requirements and deadlines to be defined with the lab.'}</p>
+      <div class="grid grid--4">
+        {roles.map((r) => (
+          <article class="card">
+            <span class="ic"><Icon name={r.icon} size={26} /></span>
+            <h3>{r.title}</h3>
+            <p class="muted">{r.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="stories">
+    <div class="wrap">
+      <p class="eyebrow">Wall of memories</p>
+      <h2>{it ? 'Storie dallo spazio tra noi' : 'Stories from the space between'}</h2>
+      <p class="lead">{it ? 'Cosa raccontano gli alumni del loro periodo nel lab (testimonianze originali in inglese).' : 'What our alumni remember of their time in the lab.'}</p>
+      <div class="stories">
+        {testimonials.map((s) => (
+          <figure class="card story">
+            <blockquote lang="en">“{s.quote}”</blockquote>
+            <figcaption>
+              <img src={asset(`img/${s.photo}`)} alt="" width="56" height="56" loading="lazy" />
+              <span><strong>{s.name}</strong><br /><span class="muted small">{s.now}</span></span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--teal">
+    <div class="wrap">
+      <h2>{it ? 'La vita nel lab' : 'Lab life'}</h2>
+      <p class="muted">{it ? 'Congressi, raccolte dati, cene e qualche travestimento.' : 'Conferences, data collection, dinners and the occasional costume.'}</p>
+      <ul class="gallery">
+        {gallery.map((g, i) => <li><img src={asset(`img/${g}`)} alt={it ? `Foto del lab ${i + 1}` : `Lab photo ${i + 1}`} loading="lazy" width="400" height="400" /></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head-grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 960px) { .head-grid { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
+  .mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .mosaic img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
+  .mosaic img:nth-child(2) { transform: translateY(1.5rem); }
+  .mosaic img:nth-child(4) { transform: translateY(1.5rem); }
+  .ic { width: 52px; height: 52px; border-radius: 14px; background: var(--teal-soft); color: var(--teal-ink); display: grid; place-content: center; margin-bottom: 1rem; }
+
+  .stories { columns: 1; column-gap: 1.25rem; margin-top: 2rem; }
+  @media (min-width: 700px) { .stories { columns: 2; } }
+  @media (min-width: 1100px) { .stories { columns: 3; } }
+  .story { break-inside: avoid; margin: 0 0 1.25rem; display: block; }
+  .story blockquote { margin: 0 0 1.25rem; font-family: var(--font-head); font-size: 1.08rem; line-height: 1.55; }
+  .story figcaption { display: flex; gap: .75rem; align-items: center; line-height: 1.3; }
+  .story img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+
+  .gallery { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(45%, 200px), 1fr)); gap: .6rem; }
+  .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); }
+</style>

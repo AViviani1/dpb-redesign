@@ -1,0 +1,41 @@
+---
+import type { Project } from '../data/projects';
+import { areas } from '../data/projects';
+import { staff } from '../data/people';
+import { type Lang, href, asset, l, t } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang; p: Project }
+const { lang, p } = Astro.props;
+const lead = staff.find((s) => s.slug === p.lead);
+const area = areas.find((a) => a.id === p.area)!;
+const done = p.end < 2026;
+---
+<article class="card card--link project" data-area={p.area} data-status={done ? 'done' : 'active'}>
+  <div class="top">
+    <span class={`tag ${done ? 'tag--done' : 'tag--active'}`}>{done ? t(lang, 'completed') : t(lang, 'active')}</span>
+    <span class="years">{p.start}–{p.end}</span>
+  </div>
+  <h3><a class="stretched" href={href(lang, `research/${p.slug}/`)}>{p.acronym}</a></h3>
+  <p class="title">{p.title}</p>
+  <p class="area"><Icon name={area.icon} size={18} /> {l(lang, area.title)}</p>
+  {lead && <p class="lead-by"><img src={asset(`img/${lead.photo}`)} alt="" width="28" height="28" loading="lazy" /> {t(lang, 'ledBy')} {lead.name}</p>}
+  <span class="go" aria-hidden="true"><Icon name="arrow-right" size={20} /></span>
+</article>
+
+<style>
+  .project { display: flex; flex-direction: column; gap: .5rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .years { font-weight: 700; font-size: .9rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  h3 { font-size: 1.6rem; margin: .4rem 0 0; letter-spacing: .01em; }
+  .title { color: var(--ink-2); font-size: .98rem; line-height: 1.45; margin: 0 0 .25rem; }
+  .area { display: flex; gap: .4rem; align-items: flex-start; font-size: .88rem; color: var(--teal-ink); font-weight: 600; margin: auto 0 0; padding-top: .5rem; }
+  .area :global(svg) { flex: none; margin-top: .15rem; }
+  .lead-by { display: flex; align-items: center; gap: .5rem; font-size: .88rem; margin: 0; color: var(--ink-2); }
+  .lead-by img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+  .go { position: absolute; top: 1.4rem; right: 1.4rem; opacity: 0; transition: opacity .2s, transform .2s; color: var(--coral); }
+  @media (hover: hover) {
+    .project:hover .go { opacity: 1; transform: translateX(3px); }
+    .project:hover .top .years { opacity: 0; }
+  }
+</style>

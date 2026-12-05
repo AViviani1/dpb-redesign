@@ -1,0 +1,79 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import PubItem from '../../../components/PubItem.astro';
+import { type Lang, langs, href, asset, l } from '../../../lib/i18n';
+import { staff, affiliations } from '../../../data/people';
+import { projects } from '../../../data/projects';
+import { worksBy } from '../../../lib/pubs';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) => staff.map((p) => ({ params: { lang, slug: p.slug } })));
+}
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+const p = staff.find((x) => x.slug === Astro.params.slug)!;
+const led = projects.filter((x) => x.lead === p.slug);
+const pubs = worksBy(p);
+const shown = pubs.slice(0, 8);
+---
+<Base lang={lang} path={`people/${p.slug}/`} title={p.name} description={`${p.name} – ${l(lang, p.position)}, ${l(lang, affiliations[p.affiliation])}. dpb lab.`} image={`img/${p.photo}`}>
+  <section class="page-head">
+    <div class="wrap profile">
+      <img src={asset(`img/${p.photo}`)} alt={p.name} width="220" height="220" />
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href={href(lang, 'people/')}>{it ? 'Persone' : 'People'}</a> <span aria-hidden="true">/</span> {p.name}</nav>
+        <h1>{p.name}</h1>
+        <p class="role">{l(lang, p.position)}</p>
+        <p class="muted">{p.degree} · {l(lang, p.profession)}<br />{l(lang, affiliations[p.affiliation])}</p>
+        <div class="btn-row">
+          {p.orcid && <a class="btn btn--ghost" href={`https://orcid.org/${p.orcid}`} rel="noopener"><Icon name="external" size={18} /> ORCID</a>}
+          <a class="btn btn--ghost" href="mailto:dpb.lab@unipv.it"><Icon name="mail" size={18} /> {it ? 'Contatta il lab' : 'Contact the lab'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap prose">
+      <h2 class="h3">{it ? 'Profilo' : 'About'} <span class="tag tag--demo">Demo</span></h2>
+      <p class="muted">{it ? 'Qui andrà una breve biografia scritta da ciascun membro del lab: percorso, interessi di ricerca, metodi. Il testo si aggiorna dal pannello di gestione dei contenuti.' : 'A short bio written by each lab member will go here: background, research interests, methods. It is edited from the content management panel.'}</p>
+    </div>
+  </section>
+
+  {led.length > 0 && (
+    <section class="section--tight">
+      <div class="wrap">
+        <h2 class="h3">{it ? 'Progetti di cui è responsabile' : 'Projects led'}</h2>
+        <div class="grid grid--3">{led.map((x) => <ProjectCard lang={lang} p={x} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {pubs.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="h3">{it ? 'Pubblicazioni recenti con il lab' : 'Recent publications with the lab'} <span class="count">{pubs.length}</span></h2>
+        <ul class="pub-list">{shown.map((w) => <PubItem lang={lang} w={w} showYear />)}</ul>
+        {pubs.length > shown.length && (
+          <a class="btn btn--ghost more" href={`${href(lang, 'publications/')}?q=${encodeURIComponent(p.name.split(' ').slice(-1)[0])}`}>
+            {it ? `Vedi tutte le ${pubs.length} pubblicazioni` : `See all ${pubs.length} publications`}
+          </a>
+        )}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .profile { display: grid; gap: 1.5rem; align-items: center; }
+  .profile > img { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 6px solid var(--paper); box-shadow: 0 0 0 3px var(--teal-soft), var(--shadow); }
+  @media (min-width: 760px) { .profile { grid-template-columns: auto 1fr; gap: 3rem; } .profile > img { width: 220px; height: 220px; } }
+  .crumbs { font-size: .92rem; margin-bottom: .75rem; color: var(--ink-2); }
+  .role { font-weight: 700; color: var(--teal-ink); font-size: 1.15rem; margin-bottom: .3rem; }
+  .h3 { font-size: clamp(1.3rem, 3vw, 1.7rem); display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .count { font-family: var(--font-body); font-size: .95rem; background: var(--ink); color: var(--cream); border-radius: 999px; padding: .1rem .65rem; }
+  .pub-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); max-width: 900px; }
+  .more { margin-top: 1.5rem; }
+</style>

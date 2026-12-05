@@ -1,0 +1,144 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import { type Lang, langPaths, href, asset, l } from '../../../lib/i18n';
+import { staff, students, guest, alumni, visiting, affiliations } from '../../../data/people';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+const sections = [
+  { id: 'staff', label: 'Staff' },
+  { id: 'students', label: it ? 'Studenti' : 'Students' },
+  { id: 'alumni', label: 'Alumni' },
+  { id: 'visiting', label: it ? 'Visiting scholar' : 'Visiting scholars' },
+];
+---
+<Base
+  lang={lang}
+  path="people/"
+  title={it ? 'Chi siamo' : 'Who we are'}
+  description={it ? 'Ricercatori, dottorandi e studenti del Laboratorio di Psicobiologia dello Sviluppo di Pavia, guidato dal prof. Livio Provenzi.' : 'Researchers, PhD candidates and students of the Developmental Psychobiology Lab in Pavia, directed by Prof. Livio Provenzi.'}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">{it ? 'Chi siamo' : 'Who we are'}</p>
+      <h1>{it ? 'Le persone dello spazio tra noi' : 'The people of the space between'}</h1>
+      <p class="lead">{it ? 'Psicologi, terapisti, neurobiologi e studenti da tutto il mondo, tra la Fondazione IRCCS Mondino e l’Università di Pavia.' : 'Psychologists, therapists, neurobiologists and students from around the world, between the IRCCS Mondino Foundation and the University of Pavia.'}</p>
+    </div>
+  </section>
+
+  <nav class="jump" aria-label={it ? 'Sezioni della pagina' : 'Page sections'}>
+    <div class="wrap"><ul>{sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}</ul></div>
+  </nav>
+
+  <section class="section" id="staff">
+    <div class="wrap">
+      <h2>Staff</h2>
+      <div class="grid staff-grid">
+        {staff.map((p) => (
+          <article class:list={['card card--link person', { director: p.director }]}>
+            <img src={asset(`img/${p.photo}`)} alt="" width="132" height="132" loading="lazy" />
+            <h3><a class="stretched" href={href(lang, `people/${p.slug}/`)}>{p.name}</a></h3>
+            <p class="role">{l(lang, p.position)}</p>
+            <p class="meta">{p.degree} · {l(lang, p.profession)}</p>
+            <p class="meta aff">{l(lang, affiliations[p.affiliation])}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="students">
+    <div class="wrap">
+      <h2>{it ? 'Studenti' : 'Students'}</h2>
+      <p class="muted">{it ? 'Studenti magistrali che svolgono la tesi o il tirocinio nel lab.' : 'Master’s students carrying out their thesis or internship in the lab.'}</p>
+      <div class="grid students">
+        {students.map((s) => (
+          <article class="student">
+            <img src={asset(`img/${s.photo}`)} alt="" width="88" height="88" loading="lazy" />
+            <div>
+              <h3>{s.name}</h3>
+              <p class="meta">{l(lang, s.program)}</p>
+              <p class="meta"><Icon name="globe" size={14} /> {l(lang, s.from)}</p>
+            </div>
+          </article>
+        ))}
+        <article class="student guest">
+          <img src={asset(`img/${guest.photo}`)} alt="" width="88" height="88" loading="lazy" />
+          <div>
+            <p class="tag tag--coral">Special guest</p>
+            <h3>{guest.name}</h3>
+            <p class="meta">{l(lang, guest.role)}</p>
+            <p class="meta mono">{l(lang, guest.from)}</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="alumni">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <h2>Alumni</h2>
+          <p class="muted">{it ? `${alumni.length} persone che sono cresciute nel lab e oggi lavorano in università e ospedali in Italia e nel mondo.` : `${alumni.length} people who grew up in the lab and now work in universities and hospitals in Italy and abroad.`}</p>
+          <a class="btn btn--ghost" href={href(lang, 'join/#stories')}>{it ? 'Leggi le loro storie' : 'Read their stories'}</a>
+        </div>
+        <details class="alumni" open>
+          <summary>{it ? 'Mostra / nascondi elenco' : 'Show / hide list'} <Icon name="chevron" size={18} /></summary>
+          <ul>{alumni.map((a) => <li>{a}</li>)}</ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--teal" id="visiting">
+    <div class="wrap">
+      <h2>{it ? 'Visiting scholar' : 'Visiting scholars'}</h2>
+      <p class="muted">{it ? 'Ricercatori di altre università che hanno trascorso un periodo nel lab.' : 'Researchers from other universities who spent a period in the lab.'}</p>
+      <ol class="timeline">
+        {visiting.map((v) => (
+          <li><span class="year">{v.year}</span><span><strong>{v.name}</strong><br /><span class="muted">{v.from}</span></span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .staff-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+  @media (min-width: 700px) { .staff-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+  .person { display: flex; flex-direction: column; align-items: center; }
+  @media (max-width: 699px) {
+    .person { padding: 1rem .75rem; }
+    .person img { width: 88px; height: 88px; }
+    .person h3 { font-size: 1.05rem; }
+    .person .role { font-size: .85rem; }
+    .person .meta { font-size: .8rem; }
+  }
+  .person h3 a { color: var(--ink); }
+  .aff { margin-top: auto !important; padding-top: .5rem; font-weight: 600; }
+  .director { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-soft), var(--shadow); }
+
+  .students { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin-top: 1.5rem; }
+  .student { display: flex; gap: 1rem; align-items: center; padding: .75rem; border-radius: var(--radius); background: var(--cream); }
+  .student img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; }
+  .student h3 { font-size: 1.05rem; margin: 0 0 .15rem; font-family: var(--font-body); font-weight: 700; }
+  .student .meta { font-size: .85rem; color: var(--ink-2); margin: 0; display: flex; gap: .3rem; align-items: center; }
+  .guest { background: var(--coral-soft); }
+  .guest .tag { margin: 0 0 .3rem; }
+  .mono { font-family: ui-monospace, monospace; font-size: .78rem !important; }
+
+  .split { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 2fr; gap: 4rem; } }
+  .alumni summary { cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; list-style: none; }
+  .alumni summary::-webkit-details-marker { display: none; }
+  .alumni[open] summary :global(svg) { transform: rotate(180deg); }
+  .alumni ul { columns: 2 160px; column-gap: 1.5rem; list-style: none; padding: 0; margin: .75rem 0 0; }
+  .alumni li { padding: .3rem 0; border-bottom: 1px solid var(--line); break-inside: avoid; font-size: .98rem; }
+
+  .timeline { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .timeline li { display: flex; gap: 1rem; background: var(--paper); padding: 1rem 1.1rem; border-radius: var(--radius-sm); }
+  .year { font-family: var(--font-head); font-weight: 700; color: var(--teal-ink); font-size: 1.2rem; }
+</style>

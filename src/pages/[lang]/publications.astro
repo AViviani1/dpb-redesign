@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { type Lang, langPaths, l } from '../../lib/i18n';
+import { works, pubsUpdated, shortAuthors, typeLabel } from '../../lib/pubs';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+
+const years = [...new Set(works.map((w) => w.year))].sort((a, b) => b - a);
+const types = [...new Set(works.map((w) => w.type))];
+const byYear = years.map((y) => ({ year: y, items: works.filter((w) => w.year === y) }));
+const oaCount = works.filter((w) => w.oa).length;
+const updated = new Date(pubsUpdated).toLocaleDateString(it ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base
+  lang={lang}
+  path="publications/"
+  title={it ? 'Pubblicazioni scientifiche' : 'Scientific publications'}
+  description={it ? `Tutte le ${works.length} pubblicazioni del dpb lab, aggiornate automaticamente, con ricerca per titolo, autore, rivista e anno.` : `All ${works.length} dpb lab publications, updated automatically, searchable by title, author, journal and year.`}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">{it ? 'Pubblicazioni' : 'Publications'}</p>
+      <h1>{it ? 'Quello che abbiamo scoperto' : 'What we have found'}</h1>
+      <p class="lead">
+        {it
+          ? `${works.length} articoli, review e capitoli. L’elenco si aggiorna da solo dalla banca dati aperta OpenAlex: ogni nuovo articolo compare qui senza che nessuno debba inserirlo.`
+          : `${works.length} articles, reviews and chapters. The list updates itself from the open OpenAlex database: every new paper appears here without anyone adding it by hand.`}
+      </p>
+      <p class="small muted">{it ? 'Ultimo aggiornamento' : 'Last updated'}: {updated} · {oaCount} open access</p>
+    </div>
+  </section>
+
+  <section class="tools-wrap">
+    <div class="wrap tools">
+      <label class="search">
+        <span class="sr-only">{it ? 'Cerca' : 'Search'}</span>
+        <Icon name="search" size={20} />
+        <input class="input" type="search" data-q placeholder={it ? 'Cerca per titolo, autore, rivista…' : 'Search title, author, journal…'} autocomplete="off" />
+      </label>
+      <label>
+        <span class="sr-only">{it ? 'Anno' : 'Year'}</span>
+        <select class="input" data-year>
+          <option value="">{it ? 'Tutti gli anni' : 'All years'}</option>
+          {years.map((y) => <option value={y}>{y}</option>)}
+        </select>
+      </label>
+      <label>
+        <span class="sr-only">{it ? 'Tipo' : 'Type'}</span>
+        <select class="input" data-type>
+          <option value="">{it ? 'Tutti i tipi' : 'All types'}</option>
+          {types.map((t) => <option value={t}>{l(lang, typeLabel[t] ?? { en: t, it: t })}</option>)}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" data-oa /> Open access</label>
+    </div>
+    <div class="wrap"><p class="result" aria-live="polite"><strong data-count>{works.length}</strong> {it ? 'risultati' : 'results'}</p></div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap list">
+      {byYear.map((g) => (
+        <section class="year-group" data-group={g.year}>
+          <h2 class="year">{g.year} <span class="muted small" data-group-count>{g.items.length}</span></h2>
+          <ul>
+            {g.items.map((w) => (
+              <li class="pub" data-type={w.type} data-oa={w.oa ? '1' : '0'} data-s={`${w.title} ${w.authors.join(' ')} ${w.venue ?? ''}`.toLowerCase()}>
+                <p class="pub-title"><a href={w.url} rel="noopener" target="_blank">{w.title}</a></p>
+                <p class="pub-authors">{shortAuthors(w.authors)}</p>
+                <p class="pub-meta">
+                  {w.venue && <em>{w.venue}</em>}
+                  <span class="tag">{l(lang, typeLabel[w.type] ?? { en: w.type, it: w.type })}</span>
+                  {w.oa && <span class="tag tag--active">Open access</span>}
+                  {w.citations > 0 && <span class="small">{w.citations} {it ? 'citazioni' : 'citations'}</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="muted" hidden data-empty>{it ? 'Nessuna pubblicazione trovata.' : 'No publications found.'}</p>
+      <p class="small muted source">{it ? 'Fonte: OpenAlex (openalex.org), banca dati bibliografica aperta. Eventuali lavori mancanti si possono aggiungere a mano.' : 'Source: OpenAlex (openalex.org), an open bibliographic database. Missing works can be added by hand.'}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>('[data-q]')!;
+  const year = document.querySelector<HTMLSelectElement>('[data-year]')!;
+  const type = document.querySelector<HTMLSelectElement>('[data-type]')!;
+  const oa = document.querySelector<HTMLInputElement>('[data-oa]')!;
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  const count = document.querySelector('[data-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+
+  function apply() {
+    const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let total = 0;
+    for (const g of groups) {
+      let n = 0;
+      const yearOk = !year.value || g.dataset.group === year.value;
+      for (const li of g.querySelectorAll<HTMLElement>('li.pub')) {
+        const ok = yearOk && (!type.value || li.dataset.type === type.value) && (!oa.checked || li.dataset.oa === '1') && terms.every((t) => li.dataset.s!.includes(t));
+        li.hidden = !ok;
+        if (ok) n++;
+      }
+      g.hidden = n === 0;
+      g.querySelector('[data-group-count]')!.textContent = String(n);
+      total += n;
+    }
+    count.textContent = String(total);
+    empty.hidden = total > 0;
+  }
+  [q, year, type, oa].forEach((el) => el.addEventListener('input', apply));
+  const initial = new URLSearchParams(location.search).get('q');
+  if (initial) { q.value = initial; apply(); }
+</script>
+
+<style>
+  .tools-wrap { position: sticky; top: var(--header-h); z-index: 20; background: rgb(246 241 231 / .95); backdrop-filter: blur(8px); border-block: 1px solid var(--line); padding-top: .9rem; }
+  .tools { display: grid; gap: .6rem; grid-template-columns: 1fr 1fr; }
+  .search { position: relative; grid-column: 1 / -1; }
+  .search :global(svg) { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--ink-2); }
+  .search .input { padding-left: 2.75rem; }
+  .check { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; min-height: 48px; grid-column: 1 / -1; }
+  .check input { width: 22px; height: 22px; accent-color: var(--teal-ink); }
+  @media (min-width: 900px) { .tools { grid-template-columns: 2fr 1fr 1fr auto; } .search, .check { grid-column: auto; } }
+  .result { margin: .5rem 0 .7rem; font-size: .92rem; }
+
+  .list { max-width: 960px; }
+  .year { font-size: 1.6rem; margin: 2rem 0 .25rem; display: flex; align-items: baseline; gap: .6rem; color: var(--teal-ink); }
+  .list ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .pub { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .pub p { margin: 0; }
+  .pub-title { font-weight: 700; line-height: 1.4; }
+  .pub-title a { color: var(--ink); text-decoration: none; }
+  .pub-title a:hover { color: var(--teal-ink); text-decoration: underline; }
+  .pub-authors { font-size: .92rem; color: var(--ink-2); margin-top: .2rem !important; }
+  .pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; font-size: .9rem; margin-top: .4rem !important; color: var(--ink-2); }
+  .pub-meta .tag--active::before { display: none; }
+  .source { margin-top: 2rem; }
+</style>

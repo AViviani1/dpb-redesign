@@ -1,0 +1,23 @@
+---
+import { href } from '../lib/i18n';
+const en = href('en');
+const it = href('it');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>dpb lab · Developmental Psychobiology Lab</title>
+    <meta http-equiv="refresh" content={`2; url=${en}`} />
+    <script is:inline define:vars={{ en, it }}>
+      location.replace((navigator.language || '').toLowerCase().startsWith('it') ? it : en);
+    </script>
+    <style>body{font-family:system-ui,sans-serif;background:#f6f1e7;color:#2a2d2e;display:grid;place-content:center;min-height:100vh;text-align:center}a{color:#2f6b67;font-weight:700;margin:0 .5rem}</style>
+  </head>
+  <body>
+    <p>Developmental Psychobiology Lab</p>
+    <p><a href={en}>English</a> · <a href={it}>Italiano</a></p>
+  </body>
+</html>

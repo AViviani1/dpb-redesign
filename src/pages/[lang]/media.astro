@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import { type Lang, langPaths, asset, l } from '../../lib/i18n';
+import { podcast, videos, press } from '../../data/content';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+const sections = [
+  { id: 'podcast', label: 'Podcast' },
+  { id: 'video', label: 'Video' },
+  { id: 'press', label: it ? 'Stampa' : 'Press' },
+  { id: 'contact', label: it ? 'Per i giornalisti' : 'For journalists' },
+];
+---
+<Base
+  lang={lang}
+  path="media/"
+  title={it ? 'Stampa e media' : 'Press and media'}
+  description={it ? 'Il podcast alias, interviste video e articoli su Nature, la Repubblica, Corriere della Sera e altre testate sul lavoro del dpb lab.' : 'The alias podcast, video interviews and coverage in Nature, la Repubblica, Corriere della Sera and more on the work of the dpb lab.'}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Media</p>
+      <h1>{it ? 'La ricerca, raccontata' : 'Research, told'}</h1>
+      <p class="lead">{it ? 'Podcast, interviste e articoli: il lab porta la scienza dello sviluppo fuori dall’università.' : 'Podcasts, interviews and articles: the lab takes developmental science beyond the university.'}</p>
+    </div>
+  </section>
+
+  <nav class="jump" aria-label={it ? 'Sezioni della pagina' : 'Page sections'}>
+    <div class="wrap"><ul>{sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}</ul></div>
+  </nav>
+
+  <section class="section" id="podcast">
+    <div class="wrap podcast">
+      <img src={asset(`img/${podcast.cover}`)} alt="alias – a life in academic science" width="600" height="400" loading="lazy" />
+      <div>
+        <p class="eyebrow"><Icon name="mic" size={16} /> Podcast</p>
+        <h2>{podcast.name} <span class="muted thin">– {l(lang, podcast.tagline)}</span></h2>
+        <p>{l(lang, podcast.text)}</p>
+        <a class="btn btn--primary" href={podcast.url} rel="noopener" target="_blank"><Icon name="spotify" size={20} /> {it ? 'Ascolta su Spotify' : 'Listen on Spotify'}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="video">
+    <div class="wrap">
+      <h2>{it ? 'Il lab in video' : 'The lab on screen'}</h2>
+      <p class="muted">{it ? 'Interviste e interventi dei membri del lab. Il player di YouTube si carica solo quando premi play.' : 'Interviews and talks by lab members. The YouTube player loads only when you press play.'}</p>
+      <div class="grid grid--3 videos">
+        {videos.map((v) => (
+          <figure>
+            <VideoEmbed lang={lang} id={v.id} title={v.title} />
+            <figcaption><strong>{v.title}</strong><span class="muted small">{v.channel} · {v.lang}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="press">
+    <div class="wrap">
+      <h2>{it ? 'Il lab sui giornali' : 'The lab in the news'}</h2>
+      <ul class="press">
+        {press.map((a) => (
+          <li class:list={['card', { 'card--link': a.url }]}>
+            <p class="outlet"><Icon name="newspaper" size={18} /> {a.outlet} <span class="muted small">· {a.year} · {a.lang}</span></p>
+            {a.url
+              ? <h3><a class="stretched" href={a.url} rel="noopener" target="_blank">{a.title}</a></h3>
+              : <h3>{a.title}</h3>}
+            {!a.url && <p class="small muted">{it ? 'Link da recuperare: sul sito attuale manca.' : 'Link missing on the current site.'}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--teal" id="contact">
+    <div class="wrap press-contact">
+      <div>
+        <h2>{it ? 'Sei un giornalista?' : 'Are you a journalist?'}</h2>
+        <p>{it ? 'Per interviste, commenti esperti o materiali sui nostri studi scrivi al lab: ti mettiamo in contatto con il ricercatore giusto.' : 'For interviews, expert comments or material on our studies, write to the lab: we will put you in touch with the right researcher.'}</p>
+      </div>
+      <a class="btn btn--primary" href="mailto:dpb.lab@unipv.it?subject=Media"><Icon name="mail" size={18} /> dpb.lab@unipv.it</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .podcast { display: grid; gap: 1.75rem; align-items: center; }
+  .podcast img { border-radius: var(--radius); box-shadow: var(--shadow); }
+  @media (min-width: 900px) { .podcast { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  .thin { font-weight: 400; font-size: .6em; }
+  .videos figure { margin: 0; }
+  .videos figcaption { display: flex; flex-direction: column; gap: .15rem; margin-top: .65rem; line-height: 1.35; }
+  .press { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .press li { padding: 1.2rem 1.3rem; }
+  .press h3 { font-size: 1.1rem; line-height: 1.35; margin: 0; }
+  .press h3 a { color: var(--ink); }
+  .outlet { display: flex; align-items: center; gap: .4rem; font-weight: 700; color: var(--coral-ink); margin-bottom: .5rem; flex-wrap: wrap; }
+  .press-contact { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 900px) { .press-contact { grid-template-columns: 2fr 1fr; } .press-contact .btn { justify-self: end; } }
+</style>

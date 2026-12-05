@@ -1,0 +1,14 @@
+---
+import { type Lang, asset } from '../lib/i18n';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; id: string; title: string }
+const { lang, id, title } = Astro.props;
+// Miniatura salvata in locale; il player (con i suoi cookie) parte solo al clic, in modalità "nocookie".
+---
+<div class="consent-embed">
+  <img src={asset(`img/media/yt-${id}.jpg`)} alt="" loading="lazy" width="480" height="360" />
+  <button data-embed={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`} data-title={title}>
+    <span class="play"><Icon name="play" size={28} /></span>
+    <span>{lang === 'it' ? 'Guarda il video (si apre il player di YouTube)' : 'Play video (loads the YouTube player)'}</span>
+  </button>
+</div>

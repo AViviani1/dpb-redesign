@@ -1,0 +1,172 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { type Lang, langPaths, href, asset } from '../../lib/i18n';
+import { gallery } from '../../data/content';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+
+const steps = it
+  ? [
+      ['Ci contattate', 'Compilate il modulo o scriveteci: vi richiamiamo per spiegarvi lo studio e rispondere alle vostre domande, senza impegno.'],
+      ['Fissiamo la visita', 'Scegliamo insieme un giorno e un orario compatibili con i ritmi del vostro bambino (pappe e nanne comprese).'],
+      ['Al lab', 'Una stanza accogliente, giochi e osservazione dell’interazione con voi. La visita dura in genere meno di un’ora.'],
+      ['Vi raccontiamo i risultati', 'Al termine dello studio vi inviamo una sintesi di cosa abbiamo scoperto grazie a voi.'],
+    ]
+  : [
+      ['You get in touch', 'Fill in the form or write to us: we call you back to explain the study and answer your questions, with no commitment.'],
+      ['We book a visit', 'Together we pick a day and time that fits your child’s routine (feeds and naps included).'],
+      ['At the lab', 'A welcoming room, toys and observation of your interaction with your child. A visit usually takes less than an hour.'],
+      ['We share the results', 'When the study ends we send you a summary of what we discovered thanks to you.'],
+    ];
+
+const faq = it
+  ? [
+      ['Partecipare è gratuito?', 'Sì, sempre. Non c’è nessun costo e potete ritirarvi in qualunque momento.'],
+      ['Le procedure sono sicure?', 'Usiamo solo metodi non invasivi: osservazione e video dell’interazione, questionari e, in alcuni studi, strumenti come cuffie EEG (simili a una cuffia da piscina) o termocamere che non toccano il bambino.'],
+      ['Chi vedrà i nostri dati?', 'Solo il gruppo di ricerca. I dati sono trattati in forma anonima secondo il GDPR e gli studi sono approvati da un Comitato Etico.'],
+      ['Possiamo venire con i fratelli?', 'Certo: ditecelo quando fissiamo la visita e organizziamo lo spazio di conseguenza.'],
+    ]
+  : [
+      ['Is taking part free?', 'Yes, always. There is no cost and you can withdraw at any time.'],
+      ['Are the procedures safe?', 'We only use non-invasive methods: observation and video of your interaction, questionnaires and, in some studies, tools such as EEG caps (similar to a swimming cap) or thermal cameras that do not touch your child.'],
+      ['Who will see our data?', 'Only the research team. Data are handled anonymously under the GDPR and studies are approved by an Ethics Committee.'],
+      ['Can siblings come along?', 'Of course: just tell us when we book the visit and we will set up the space accordingly.'],
+    ];
+---
+<Base
+  lang={lang}
+  path="participate/"
+  title={it ? 'Partecipa a uno studio – per le famiglie' : 'Take part in a study – for families'}
+  description={it ? 'Aspettate un bambino o avete un figlio piccolo? Partecipate agli studi del dpb lab a Pavia: visite gratuite, brevi e a misura di bambino.' : 'Expecting a baby or have a young child? Take part in dpb lab studies in Pavia: free, short, child-friendly visits.'}
+>
+  <section class="page-head hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">{it ? 'Per le famiglie' : 'For families'}</p>
+        <h1>{it ? 'La scienza dei primi mille giorni ha bisogno di voi' : 'The science of the first thousand days needs you'}</h1>
+        <p class="lead">{it ? 'Aspettate un bambino o avete un figlio sotto i 3 anni? Partecipando a uno dei nostri studi ci aiutate a capire come le relazioni proteggono lo sviluppo, e a costruire strumenti concreti per altre famiglie.' : 'Expecting a baby or have a child under 3? By taking part in one of our studies you help us understand how relationships protect development, and build concrete tools for other families.'}</p>
+        <div class="btn-row">
+          <a class="btn btn--coral" href="#form">{it ? 'Voglio partecipare' : 'I want to take part'}</a>
+          <a class="btn btn--ghost" href="#faq">{it ? 'Domande frequenti' : 'FAQ'}</a>
+        </div>
+        <p class="small muted promise"><Icon name="check" size={18} /> {it ? 'Gratuito' : 'Free'} &nbsp; <Icon name="check" size={18} /> {it ? 'Non invasivo' : 'Non-invasive'} &nbsp; <Icon name="check" size={18} /> {it ? 'Approvato dal Comitato Etico' : 'Ethics-approved'}</p>
+        <p class="notice">{it ? 'Pagina dimostrativa: testi, fasce d’età e procedure sono una proposta da validare con il lab.' : 'Demo page: texts, age ranges and procedures are a proposal to be validated with the lab.'}</p>
+      </div>
+      <img class="hero-img" src={asset(`img/${gallery[15]}`)} alt={it ? 'Una sessione di ricerca con un bambino al lab' : 'A research session with an infant at the lab'} width="600" height="600" />
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <h2>{it ? 'Come funziona' : 'How it works'}</h2>
+      <ol class="steps">
+        {steps.map(([title, text], i) => (
+          <li><span class="n">{i + 1}</span><h3>{title}</h3><p class="muted">{text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap who">
+      <div>
+        <h2>{it ? 'Chi può partecipare' : 'Who can take part'}</h2>
+        <p class="small"><span class="tag tag--demo">Demo</span> {it ? 'Elenco indicativo: gli studi aperti li aggiorna il lab.' : 'Indicative list: open studies are updated by the lab.'}</p>
+      </div>
+      <ul class="who-list">
+        <li class="card"><Icon name="hands" size={26} /><div><h3>{it ? 'Future mamme e papà' : 'Expectant parents'}</h3><p class="muted">{it ? 'Studi su gravidanza, stress e ambiente.' : 'Studies on pregnancy, stress and environment.'}</p></div></li>
+        <li class="card"><Icon name="baby" size={26} /><div><h3>{it ? 'Neonati e bambini fino a 3 anni' : 'Infants and toddlers up to 3'}</h3><p class="muted">{it ? 'Gioco, interazione e regolazione delle emozioni.' : 'Play, interaction and emotion regulation.'}</p></div></li>
+        <li class="card"><Icon name="sparkle" size={26} /><div><h3>{it ? 'Famiglie di bambini nati pretermine' : 'Families of preterm infants'}</h3><p class="muted">{it ? 'Continuità di cura dopo la Terapia Intensiva Neonatale.' : 'Continuity of care after the NICU.'}</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--teal" id="form">
+    <div class="wrap form-grid">
+      <div>
+        <h2>{it ? 'Lasciateci un contatto' : 'Leave us your details'}</h2>
+        <p>{it ? 'Vi ricontattiamo entro pochi giorni. Lasciare i dati non vi impegna a partecipare.' : 'We will get back to you within a few days. Leaving your details does not commit you to anything.'}</p>
+        <p class="notice">{it ? 'Modulo dimostrativo: in questa anteprima non invia nessun dato. Nel sito finale le richieste arriveranno all’email del lab.' : 'Demo form: in this preview no data is sent. On the final site requests will reach the lab’s inbox.'}</p>
+      </div>
+      <form class="card form" data-demo-form novalidate>
+        <label>{it ? 'Nome e cognome' : 'Full name'}<input class="input" name="name" autocomplete="name" required /></label>
+        <label>Email<input class="input" type="email" name="email" autocomplete="email" required /></label>
+        <label>{it ? 'Telefono (facoltativo)' : 'Phone (optional)'}<input class="input" type="tel" name="phone" autocomplete="tel" /></label>
+        <label>{it ? 'Sono…' : 'I am…'}
+          <select class="input" name="who">
+            <option>{it ? 'In attesa di un bambino' : 'Expecting a baby'}</option>
+            <option>{it ? 'Genitore di un bambino 0–12 mesi' : 'Parent of a 0–12 month old'}</option>
+            <option>{it ? 'Genitore di un bambino 1–3 anni' : 'Parent of a 1–3 year old'}</option>
+            <option>{it ? 'Genitore di un bambino nato pretermine' : 'Parent of a preterm infant'}</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" required /> <span>{it ? 'Acconsento al trattamento dei dati per essere ricontattato/a dal lab.' : 'I agree to my data being used so the lab can contact me.'}</span></label>
+        <button class="btn btn--primary" type="submit">{it ? 'Invia' : 'Send'}</button>
+        <p class="done" hidden data-done role="status"><Icon name="check" size={20} /> {it ? 'Grazie! (Demo: nessun dato è stato inviato.)' : 'Thank you! (Demo: no data was sent.)'}</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap faq">
+      <h2>{it ? 'Domande frequenti' : 'Frequently asked questions'}</h2>
+      {faq.map(([q, a]) => (
+        <details>
+          <summary>{q} <Icon name="chevron" size={20} /></summary>
+          <p>{a}</p>
+        </details>
+      ))}
+      <p class="muted">{it ? 'Altre domande?' : 'Other questions?'} <a href="mailto:dpb.lab@unipv.it">dpb.lab@unipv.it</a> · <a href="tel:+390382380287">0382 380 287</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-demo-form]').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      f.querySelector<HTMLElement>('[data-done]')!.hidden = false;
+      f.reset();
+    });
+  });
+</script>
+
+<style>
+  .hero-grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 960px) { .hero-grid { grid-template-columns: 1.2fr 1fr; gap: 4rem; } }
+  .hero h1 { max-width: 18ch; }
+  .hero-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%; box-shadow: var(--shadow); }
+  .promise { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: 1.25rem; }
+  .promise :global(svg) { color: var(--teal-ink); }
+
+  .steps { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); counter-reset: s; }
+  .steps li { background: var(--cream); border-radius: var(--radius); padding: 1.4rem; }
+  .n { display: grid; place-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--coral); color: #fff; font-weight: 700; font-size: 1.2rem; margin-bottom: .9rem; }
+
+  .who { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .who { grid-template-columns: 1fr 2fr; gap: 4rem; } }
+  .who-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .who-list li { display: flex; gap: 1rem; align-items: flex-start; }
+  .who-list :global(svg) { flex: none; color: var(--coral-ink); margin-top: .2rem; }
+  .who-list h3 { margin-bottom: .2rem; }
+  .who-list p { margin: 0; }
+
+  .form-grid { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 900px) { .form-grid { grid-template-columns: 1fr 1.2fr; gap: 4rem; } }
+  .form { display: grid; gap: 1rem; }
+  .form label { display: grid; gap: .35rem; font-weight: 600; font-size: .95rem; }
+  .form .check { display: flex; gap: .65rem; align-items: flex-start; font-weight: 400; }
+  .form .check input { width: 22px; height: 22px; flex: none; margin-top: .1rem; accent-color: var(--teal-ink); }
+  .done { display: flex; align-items: center; gap: .5rem; color: var(--teal-ink); font-weight: 700; margin: 0; }
+
+  .faq { max-width: 820px; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 60px; cursor: pointer; font-weight: 700; font-size: 1.1rem; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq details[open] summary :global(svg) { transform: rotate(180deg); }
+  .faq details p { color: var(--ink-2); }
+</style>

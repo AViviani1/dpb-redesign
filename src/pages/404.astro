@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/i18n';
+---
+<Base lang="en" path="" title="Page not found · dpb lab" description="Page not found.">
+  <section class="section">
+    <div class="wrap prose">
+      <p class="eyebrow">404</p>
+      <h1>Lost in the space between</h1>
+      <p class="lead">This page does not exist (anymore). · Questa pagina non esiste (più).</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={href('en')}>Home (English)</a>
+        <a class="btn btn--ghost" href={href('it')}>Home (Italiano)</a>
+      </div>
+    </div>
+  </section>
+</Base>

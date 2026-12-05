@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { type Lang, langPaths, href, asset } from '../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const it = lang === 'it';
+const map = 'https://www.openstreetmap.org/export/embed.html?bbox=9.1355%2C45.1945%2C9.1495%2C45.2010&layer=mapnik&marker=45.1978%2C9.1425';
+const directions = 'https://www.openstreetmap.org/?mlat=45.1978&mlon=9.1425#map=17/45.1978/9.1425';
+---
+<Base lang={lang} path="contact/" title={it ? 'Contatti' : 'Contact'} description={it ? 'Indirizzo, email e telefono del Laboratorio di Psicobiologia dello Sviluppo, via Agostino Bassi 21, Pavia.' : 'Address, email and phone of the Developmental Psychobiology Lab, via Agostino Bassi 21, Pavia, Italy.'}>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">{it ? 'Contatti' : 'Contact'}</p>
+      <h1>{it ? 'Restiamo in contatto' : 'Let’s connect'}</h1>
+      <p class="lead">{it ? 'Scrivici per collaborazioni, tesi, partecipazione agli studi o richieste della stampa.' : 'Write to us about collaborations, theses, taking part in our studies or press enquiries.'}</p>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap grid grid--3">
+      <a class="card card--link contact" href="mailto:dpb.lab@unipv.it">
+        <span class="ic"><Icon name="mail" size={26} /></span>
+        <h2 class="h3">Email</h2>
+        <p>dpb.lab@unipv.it</p>
+      </a>
+      <a class="card card--link contact" href="tel:+390382380287">
+        <span class="ic"><Icon name="phone" size={26} /></span>
+        <h2 class="h3">{it ? 'Telefono' : 'Phone'}</h2>
+        <p>+39 0382 380 287</p>
+      </a>
+      <a class="card card--link contact" href={directions} rel="noopener" target="_blank">
+        <span class="ic"><Icon name="pin" size={26} /></span>
+        <h2 class="h3">{it ? 'Indirizzo' : 'Address'}</h2>
+        <p>Via Agostino Bassi 21<br />27100 Pavia (PV)</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap where">
+      <div>
+        <h2>{it ? 'Dove siamo' : 'Where we are'}</h2>
+        <dl>
+          <dt>{it ? 'Fondazione IRCCS Mondino' : 'IRCCS Mondino Foundation'}</dt>
+          <dd>{it ? 'Centro di Neuroscienze Pediatriche' : 'Pediatric Neuroscience Center'}</dd>
+          <dt>{it ? 'Università di Pavia' : 'University of Pavia'}</dt>
+          <dd>{it ? 'Dipartimento di Scienze del Sistema Nervoso e del Comportamento' : 'Department of Brain and Behavioral Sciences'}</dd>
+        </dl>
+        <div class="socials">
+          <a class="btn btn--ghost" href="https://www.instagram.com/dpb.lab/" rel="noopener"><Icon name="instagram" size={18} /> Instagram</a>
+          <a class="btn btn--ghost" href="https://twitter.com/dpblab" rel="noopener"><Icon name="x" size={18} /> X</a>
+        </div>
+      </div>
+      <div class="consent-embed map">
+        <img src={asset('img/brand/mondino.webp')} alt="" />
+        <button data-embed={map} data-title={it ? 'Mappa' : 'Map'}>
+          <span class="play"><Icon name="pin" size={28} /></span>
+          <span>{it ? 'Mostra la mappa (OpenStreetMap)' : 'Show the map (OpenStreetMap)'}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { text-decoration: none; color: inherit; }
+  .contact p { margin: 0; font-weight: 600; font-size: 1.1rem; word-break: break-word; }
+  .ic { width: 52px; height: 52px; border-radius: 14px; background: var(--teal-soft); color: var(--teal-ink); display: grid; place-content: center; margin-bottom: 1rem; }
+  .h3 { font-size: 1.05rem; font-family: var(--font-body); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+  .where { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 900px) { .where { grid-template-columns: 1fr 1.4fr; gap: 4rem; } }
+  dl { margin: 0 0 1.5rem; }
+  dt { font-weight: 700; margin-top: 1rem; }
+  dd { margin: 0; color: var(--ink-2); }
+  .socials { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .map { aspect-ratio: 4 / 3; }
+</style>

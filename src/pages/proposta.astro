@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../lib/i18n';
+import { works } from '../lib/pubs';
+
+const compare: [string, string, string][] = [
+  ['Smartphone', 'Il testo della home esce dallo schermo; intestazione affollata; caratteri piccoli e giustificati.', 'Progettato prima per il telefono: menu a tutto schermo, testo grande, pulsanti facili da toccare.'],
+  ['Pubblicazioni', 'Pagina vuota che rimanda a Linktree.', `${works.length} pubblicazioni con ricerca e filtri, aggiornate da sole da OpenAlex.`],
+  ['Progetti', 'Un unico muro di testo, senza link condivisibili.', 'Filtri per area e stato, una pagina per ogni progetto con budget, finanziatore e responsabile.'],
+  ['Persone', '~90 nomi in un’unica pagina.', 'Indice rapido, scheda per ogni membro dello staff con progetti e pubblicazioni collegate.'],
+  ['Famiglie', 'Nessuna sezione.', 'Pagina “Partecipa a uno studio” con passaggi, domande frequenti e modulo di contatto.'],
+  ['Studenti', 'Solo le testimonianze.', 'Pagina “Unisciti a noi”: tesi, tirocini, dottorato, visiting, storie e foto della vita nel lab.'],
+  ['Lingua', 'Solo inglese.', 'Italiano e inglese, con selettore in ogni pagina.'],
+  ['Privacy', 'Mappa Google caricata senza consenso, nessun banner cookie.', 'Nessun cookie di profilazione: mappa e video si caricano solo al clic.'],
+  ['Velocità', '~30 script (React, Sentry, Wix) per testo e immagini.', 'Sito statico: HTML leggero, immagini ottimizzate, quasi nessun JavaScript.'],
+  ['Google', 'Titoli generici (“dpb | people”), nessuna descrizione.', 'Titolo e descrizione per ogni pagina, anteprime curate quando un link viene condiviso.'],
+];
+
+const fixed = [
+  'Refusi corretti: “supporto”, “opportunitity”, “Paricipating”, “meanging”, “sorrounds”, “mithocondria”, “dppb”, “Barcelon”, “Sustainable Developmental Goals”.',
+  'Frase troncata del progetto MILLE sistemata.',
+  'Indirizzo della pagina testimonianze (/testimonals) e titolo sbagliato della scheda (“dpb | projects”).',
+  'Link puliti, senza parametri di tracciamento di Instagram, Facebook e Amazon.',
+  'I video delle interviste, prima nascosti dentro riquadri HTML, ora hanno titolo e canale.',
+];
+
+const verify = [
+  ['SPHERE', 'Sul sito attuale domanda di ricerca, sintesi, budget e finanziamento sono identici a 2-BRAINED. Serve il testo corretto.'],
+  ['Testimonianza di Giorgia Anceresi', 'È identica parola per parola a quella di Luisa Vercellino: per ora non è pubblicata.'],
+  ['Beatrice Riva', 'Compare sia nello staff sia tra gli alumni (e nelle testimonianze con un altro ruolo). L’abbiamo lasciata nello staff.'],
+  ['Articolo del Corriere della Sera', 'Sul sito attuale manca il link.'],
+  ['Aree dei progetti', 'Abbiamo assegnato noi ogni progetto a una delle tre aree di ricerca: da confermare.'],
+  ['Traduzioni', 'Testi dei progetti e ruoli tradotti in italiano da noi: da rileggere.'],
+  ['Pagine demo', 'Contenuti di “Partecipa”, “Unisciti a noi”, news e biografie sono proposte da completare.'],
+];
+---
+<Base
+  lang="it"
+  path=""
+  title="Proposta di redesign · dpb lab"
+  description="Cosa cambia tra il sito attuale del dpb lab e la proposta di nuovo sito."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Proposta di redesign</p>
+      <h1>Un sito all’altezza della ricerca del lab</h1>
+      <p class="lead">Questa è un’anteprima funzionante del nuovo sito del Developmental Psychobiology Lab. I contenuti sono quelli veri del sito attuale, corretti e riorganizzati; le parti segnate come <span class="tag tag--demo">Demo</span> sono proposte da completare insieme.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={href('it')}>Apri il nuovo sito <Icon name="arrow-right" size={18} /></a>
+        <a class="btn btn--ghost" href="https://www.devpsychobiology.com/" rel="noopener" target="_blank">Confronta con il sito attuale <Icon name="external" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <h2>Prima e dopo</h2>
+      <div class="compare" role="table" aria-label="Confronto tra sito attuale e proposta">
+        <div class="row head" role="row"><span role="columnheader"></span><span role="columnheader">Oggi</span><span role="columnheader">Con il nuovo sito</span></div>
+        {compare.map(([k, before, after]) => (
+          <div class="row" role="row">
+            <strong role="rowheader">{k}</strong>
+            <span role="cell" class="before"><span class="lbl">Oggi</span>{before}</span>
+            <span role="cell" class="after"><span class="lbl">Nuovo</span>{after}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <h2>Già sistemato</h2>
+        <ul class="list ok">{fixed.map((f) => <li><Icon name="check" size={20} /> <span>{f}</span></li>)}</ul>
+      </div>
+      <div>
+        <h2>Da verificare con voi</h2>
+        <ul class="list q">{verify.map(([k, v]) => <li><strong>{k}</strong><span>{v}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--teal">
+    <div class="wrap">
+      <h2>Libertà di hosting, costi più bassi</h2>
+      <div class="grid grid--3">
+        <div class="card"><Icon name="globe" size={28} /><h3>Nessun vincolo</h3><p class="muted">Il sito è un insieme di file statici: funziona su qualunque hosting (server dell’università, Aruba, Netlify…) e sul dominio attuale devpsychobiology.com.</p></div>
+        <div class="card"><Icon name="coins" size={28} /><h3>Costi di gestione minimi</h3><p class="muted">Niente abbonamento Wix: un sito statico si ospita gratis o con pochi euro l’anno. Resta solo il costo del dominio.</p></div>
+        <div class="card"><Icon name="doc" size={28} /><h3>Modificabile da voi</h3><p class="muted">Con un pannello di gestione dei contenuti il lab aggiorna persone, progetti, news e libri da browser, senza programmare.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap prose">
+      <h2>Prossimi passi</h2>
+      <ol class="next">
+        <li><strong>Il vostro feedback</strong> su struttura, grafica e testi di questa anteprima.</li>
+        <li><strong>Contenuti mancanti</strong>: punti da verificare, biografie, studi aperti per le famiglie, opportunità per gli studenti.</li>
+        <li><strong>Pannello di gestione</strong> per aggiornare il sito in autonomia, e modulo “Partecipa” collegato all’email del lab.</li>
+        <li><strong>Pubblicazione</strong> sul dominio devpsychobiology.com, senza interruzioni del servizio.</li>
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .compare { margin-top: 1.5rem; border-top: 2px solid var(--ink); }
+  .row { display: grid; gap: .5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .row.head { display: none; }
+  .lbl { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-right: .5rem; padding: .1rem .45rem; border-radius: 4px; }
+  .before { color: var(--ink-2); }
+  .before .lbl { background: var(--cream-2); }
+  .after .lbl { background: var(--teal-soft); color: var(--teal-ink); }
+  @media (min-width: 860px) {
+    .row { grid-template-columns: 160px 1fr 1fr; gap: 2rem; }
+    .row.head { display: grid; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+    .lbl { display: none; }
+  }
+  .two { display: grid; gap: 3rem; }
+  @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+  .ok li { display: flex; gap: .65rem; }
+  .ok :global(svg) { flex: none; color: var(--teal-ink); margin-top: .2rem; }
+  .q li { display: grid; gap: .15rem; padding: .9rem 1rem; background: #fff8dc; border-left: 4px solid #c9a800; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .q span { color: var(--ink-2); font-size: .97rem; }
+  .card :global(svg) { color: var(--teal-ink); margin-bottom: .75rem; }
+  .next { padding-left: 1.25rem; display: grid; gap: .75rem; }
+</style>
