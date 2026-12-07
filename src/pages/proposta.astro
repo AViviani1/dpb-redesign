@@ -65,13 +65,51 @@ const typos: [string, string, string, string][] = [
     'Il nome ufficiale degli obiettivi dell’ONU è “Sustainable Development Goals”.'],
 ];
 
-const verify = [
-  ['SPHERE', 'Sul sito attuale domanda di ricerca, sintesi, budget e finanziamento sono identici a 2-BRAINED. Serve il testo corretto.'],
-  ['Testimonianza di Giorgia Anceresi', 'È identica parola per parola a quella di Luisa Vercellino: per ora non è pubblicata.'],
-  ['Beatrice Riva', 'Compare sia nello staff sia tra gli alumni (e nelle testimonianze con un altro ruolo). L’abbiamo lasciata nello staff.'],
-  ['Articolo del Corriere della Sera', 'Sul sito attuale manca il link.'],
-  ['Traduzioni', 'Testi dei progetti e ruoli tradotti in italiano da noi: da rileggere.'],
-  ['Pagine demo', 'Contenuti di “Partecipa”, “Unisciti a noi”, news e biografie sono proposte da completare.'],
+const OLD = 'https://www.devpsychobiology.com';
+/** Punti da verificare: dove si trovano oggi, dove sono nell'anteprima, cosa ci serve */
+const verify: { title: string; where: string; problem: string; old: [string, string][]; now: [string, string][]; need: string }[] = [
+  {
+    title: 'Progetto SPHERE', where: 'Research projects › SPHERE',
+    problem: 'Sul sito attuale la domanda di ricerca, la sintesi, il budget (450.000 €) e il finanziamento di SPHERE sono identici, parola per parola, a quelli di 2-BRAINED: un copia-incolla mai sostituito.',
+    old: [[`${OLD}/projects`, 'Pagina progetti attuale (confrontare SPHERE e 2-BRAINED)']],
+    now: [[href('it', 'research/sphere/'), 'Scheda SPHERE nell’anteprima (con avviso al posto del testo)']],
+    need: 'Domanda di ricerca, sintesi, budget e finanziatore corretti di SPHERE.',
+  },
+  {
+    title: 'Testimonianza di Giorgia Anceresi', where: 'Wall of memories',
+    problem: 'Il testo della testimonianza di Giorgia Anceresi è identico a quello di Luisa Vercellino. Nell’anteprima la testimonianza di Giorgia per ora non è pubblicata, per non mostrare un testo sbagliato.',
+    old: [[`${OLD}/testimonals`, 'Pagina testimonianze attuale']],
+    now: [[`${href('it', 'join/')}#stories`, 'Testimonianze nell’anteprima (“Unisciti a noi”)']],
+    need: 'Il testo vero della testimonianza di Giorgia Anceresi, oppure la conferma di non pubblicarla.',
+  },
+  {
+    title: 'Ruolo di Beatrice Riva', where: 'Who we are · Wall of memories',
+    problem: 'Sul sito attuale compare nello staff come PhD candidate, ma anche nell’elenco degli alumni; nelle testimonianze ha un altro ruolo ancora (Research Assistant, ASST FBF Sacco). Nell’anteprima l’abbiamo lasciata solo nello staff.',
+    old: [[`${OLD}/people`, 'Pagina persone attuale'], [`${OLD}/testimonals`, 'Pagina testimonianze attuale']],
+    now: [[href('it', 'people/beatrice-riva/'), 'Scheda di Beatrice Riva nell’anteprima']],
+    need: 'Il ruolo attuale: staff, alumna o entrambi (per esempio alumna del master e oggi dottoranda).',
+  },
+  {
+    title: 'Articolo del Corriere della Sera', where: 'Press and media',
+    problem: 'L’articolo “Generazione eco-ansiosi…” è l’unico della rassegna stampa senza link. Nell’anteprima è elencato, ma non si può aprire.',
+    old: [[`${OLD}/press-media`, 'Pagina stampa attuale']],
+    now: [[`${href('it', 'media/')}#press`, 'Rassegna stampa nell’anteprima']],
+    need: 'Il link all’articolo (o la data e la pagina, se era solo su carta).',
+  },
+  {
+    title: 'Traduzioni in italiano', where: 'Tutto il sito in italiano',
+    problem: 'Il sito attuale è solo in inglese. Abbiamo tradotto noi in italiano domande di ricerca, sintesi dei progetti, ruoli e descrizioni: vanno riletti da chi conosce la terminologia del lab.',
+    old: [],
+    now: [[href('it', 'research/'), 'Progetti in italiano'], [href('it', 'people/'), 'Persone in italiano']],
+    need: 'Una rilettura dei testi e le correzioni dei termini tecnici.',
+  },
+  {
+    title: 'Pagine e testi dimostrativi', where: 'Partecipa · Unisciti a noi · Biografie · News',
+    problem: 'Alcune parti non esistono sul sito attuale e le abbiamo impostate come esempio, segnate con l’etichetta “Demo”: la pagina per le famiglie con il modulo (che non invia nulla), le opportunità per gli studenti, le biografie dello staff e le news.',
+    old: [],
+    now: [[href('it', 'participate/'), 'Partecipa a uno studio'], [href('it', 'join/'), 'Unisciti a noi'], [href('it', 'people/livio-provenzi/'), 'Esempio di biografia'], [`${href('it')}#news`, 'News in home']],
+    need: 'Studi aperti alle famiglie, posizioni per studenti, brevi biografie e le prime news da pubblicare.',
+  },
 ];
 
 const hosts = [
@@ -84,7 +122,7 @@ const hosts = [
 
 const files = [
   ['src/data/people.ts', 'Staff, studenti, alumni e visiting scholar'],
-  ['src/data/projects.ts', 'Progetti e aree di ricerca'],
+  ['src/data/projects.ts', 'Progetti di ricerca'],
   ['src/data/content.ts', 'Libri, podcast, video, stampa, testimonianze, news, galleria'],
   ['src/lib/i18n.ts', 'Voci del menu e testi brevi in italiano e inglese'],
   ['public/img/', 'Foto e loghi'],
@@ -95,8 +133,9 @@ const sections = [
   ['prima-dopo', 'Prima e dopo'],
   ['sistemato', 'Già sistemato'],
   ['verificare', 'Da verificare'],
-  ['hosting', 'Hosting e costi'],
+  ['automazioni', 'Automazioni'],
   ['gestione', 'Come si modifica'],
+  ['hosting', 'Hosting e costi'],
   ['passi', 'Prossimi passi'],
 ];
 ---
@@ -245,35 +284,44 @@ const sections = [
     <section class="section section--paper" id="verificare">
       <div class="wrap">
         <h2>Da verificare con voi</h2>
-        <p class="muted intro">Punti su cui non abbiamo voluto inventare nulla: servono le vostre informazioni.</p>
-        <ul class="list q">{verify.map(([k, v]) => <li><strong>{k}</strong><span>{v}</span></li>)}</ul>
-      </div>
-    </section>
-
-    <section class="section section--teal" id="hosting">
-      <div class="wrap">
-        <h2>Libertà di hosting, costi più bassi</h2>
-        <p class="intro">Il nuovo sito è un insieme di file statici (pagine HTML, fogli di stile e immagini): non usa database e non ha bisogno di un abbonamento come Wix. Per questo può stare quasi ovunque, anche gratis.</p>
-        <div class="hosts">
-          {hosts.map((h) => (
-            <div class="host">
-              <h3>{h.url ? <a href={h.url} rel="noopener" target="_blank">{h.name}</a> : h.name}</h3>
-              <p class="cost">{h.cost}</p>
-              <p class="muted">{h.note}</p>
-            </div>
+        <p class="muted intro">Punti su cui non abbiamo voluto inventare nulla: servono le vostre informazioni. Aprite ogni voce per vedere il problema, i link alle pagine del sito attuale e dell’anteprima, e cosa ci serve.</p>
+        <div class="fixes">
+          {verify.map((v) => (
+            <details class="fix fix--q">
+              <summary>
+                <span class="fix-t"><span class="qmark" aria-hidden="true">?</span> {v.title}</span>
+                <span class="fix-where">{v.where}</span>
+                <Icon name="chevron" size={20} class="chev" />
+              </summary>
+              <div class="fix-body">
+                <p>{v.problem}</p>
+                {v.old.length > 0 && <p class="links"><span class="lbl lbl--before">Sito attuale</span>{v.old.map(([u, t]) => <a href={u} target="_blank" rel="noopener">{t} <Icon name="external" size={14} /></a>)}</p>}
+                <p class="links"><span class="lbl lbl--after">Anteprima</span>{v.now.map(([u, t]) => <a href={u} target="_blank" rel="noopener">{t} <Icon name="external" size={14} /></a>)}</p>
+                <p class="need"><strong>Cosa ci serve:</strong> {v.need}</p>
+              </div>
+            </details>
           ))}
         </div>
-        <div class="card domain">
-          <Icon name="globe" size={28} />
-          <div>
-            <h3>E il dominio devpsychobiology.com?</h3>
-            <p class="muted">Resta lo stesso. L’unico costo fisso è il rinnovo del dominio (indicativamente 10-20 € l’anno). Se oggi è registrato tramite Wix si trasferisce a un altro registrar, oppure si cambia solo la sua configurazione (DNS) per puntarlo al nuovo hosting. Il passaggio si fa senza interrompere il sito.</p>
-          </div>
-        </div>
       </div>
     </section>
 
-    <section class="section" id="gestione">
+
+
+    <section class="section" id="automazioni">
+      <div class="wrap">
+        <h2>Automazioni del sito</h2>
+        <p class="intro">Il sito è pensato per richiedere poca manutenzione. <strong>Ogni lunedì alle 6 del mattino</strong> (ora italiana; può slittare di qualche minuto) si ricostruisce da solo, senza che nessuno debba fare nulla, e ricalcola tutto ciò che cambia nel tempo. Si ricostruisce anche ogni volta che qualcuno modifica un contenuto.</p>
+        <div class="autos">
+          <div class="card"><Icon name="doc" size={26} /><h3>Pubblicazioni</h3><p class="muted">Scaricate da <a href="https://openalex.org" rel="noopener" target="_blank">OpenAlex</a>, la banca dati aperta della ricerca, a partire dagli ORCID dei ricercatori. Un nuovo articolo compare entro una settimana, anche nella scheda personale di ogni autore.</p></div>
+          <div class="card"><Icon name="clock" size={26} /><h3>Stato dei progetti</h3><p class="muted">Un progetto è “in corso” fino al suo anno di fine, poi passa da solo tra i “conclusi”. Per aggiungerne uno bastano titolo, anni, responsabile e testi.</p></div>
+          <div class="card"><Icon name="users" size={26} /><h3>Numeri della home</h3><p class="muted">Progetti in corso, pubblicazioni, persone e alumni sono contati dai contenuti stessi: se si aggiunge una persona o un progetto, il numero cambia di conseguenza.</p></div>
+          <div class="card"><Icon name="arrow-right" size={26} /><h3>Collegamenti tra pagine</h3><p class="muted">I progetti guidati da ogni ricercatore e le sue pubblicazioni compaiono da soli nella sua scheda.</p></div>
+        </div>
+        <p class="muted after-autos">Restano da aggiornare a mano solo le informazioni che il sito non può conoscere: nuove persone, nuovi progetti, news. L’orario e la frequenza si possono cambiare, e lo stesso meccanismo funziona anche su Netlify o Cloudflare.</p>
+      </div>
+    </section>
+
+    <section class="section section--paper" id="gestione">
       <div class="wrap">
         <h2>Come si modifica il sito</h2>
         <div class="astro">
@@ -385,24 +433,31 @@ git push`}</code></pre>
           </details>
         </div>
 
-        <div class="card auto">
-          <Icon name="clock" size={28} />
+      </div>
+    </section>
+    <section class="section section--teal" id="hosting">
+      <div class="wrap">
+        <h2>Libertà di hosting, costi più bassi</h2>
+        <p class="intro">Il nuovo sito è un insieme di file statici (pagine HTML, fogli di stile e immagini): non usa database e non ha bisogno di un abbonamento come Wix. Per questo può stare quasi ovunque, anche gratis.</p>
+        <div class="hosts">
+          {hosts.map((h) => (
+            <div class="host">
+              <h3>{h.url ? <a href={h.url} rel="noopener" target="_blank">{h.name}</a> : h.name}</h3>
+              <p class="cost">{h.cost}</p>
+              <p class="muted">{h.note}</p>
+            </div>
+          ))}
+        </div>
+        <div class="card domain">
+          <Icon name="globe" size={28} />
           <div>
-            <h3>Cosa si aggiorna da solo</h3>
-            <p class="muted">Il sito è pensato per richiedere poca manutenzione: si ricostruisce da solo ogni lunedì, e ogni volta ricalcola tutto ciò che può cambiare nel tempo.</p>
-            <ul class="auto-list">
-              <li><strong>Pubblicazioni</strong>: scaricate da <a href="https://openalex.org" rel="noopener" target="_blank">OpenAlex</a>, la banca dati aperta della ricerca, a partire dagli ORCID dei ricercatori. Un nuovo articolo compare entro una settimana, anche nella scheda personale di ogni autore.</li>
-              <li><strong>Stato dei progetti</strong>: un progetto è “in corso” fino al suo anno di fine, poi passa da solo tra i “conclusi”. Per aggiungerne uno bastano titolo, anni, responsabile e testi: non va assegnato a nessuna categoria.</li>
-              <li><strong>Numeri della home</strong> (progetti in corso, pubblicazioni, persone, alumni): contati dai contenuti stessi. Se si aggiunge una persona o un progetto, il numero cambia di conseguenza; non ci sono cifre scritte a mano.</li>
-              <li><strong>Collegamenti tra pagine</strong>: i progetti guidati da ogni ricercatore e le sue pubblicazioni compaiono da soli nella sua scheda.</li>
-            </ul>
-            <p class="muted">Restano da aggiornare a mano solo le cose che il sito non può sapere: nuove persone, nuovi progetti, news.</p>
+            <h3>E il dominio devpsychobiology.com?</h3>
+            <p class="muted">Resta lo stesso. L’unico costo fisso è il rinnovo del dominio (indicativamente 10-20 € l’anno). Se oggi è registrato tramite Wix si trasferisce a un altro registrar, oppure si cambia solo la sua configurazione (DNS) per puntarlo al nuovo hosting. Il passaggio si fa senza interrompere il sito.</p>
           </div>
         </div>
       </div>
     </section>
-
-    <section class="section section--paper" id="passi">
+    <section class="section" id="passi">
       <div class="wrap prose">
         <h2>Prossimi passi</h2>
         <ol class="next">
@@ -471,6 +526,16 @@ git push`}</code></pre>
   .num { flex: none; display: inline-grid; place-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: .85rem; }
 
   .list { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .qmark { flex: none; display: inline-grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; background: #c9a800; color: #fff; font-size: .8rem; margin-top: .1rem; }
+  .fix--q { border-left: 4px solid #c9a800; }
+  .links { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; font-size: .95rem; }
+  .links a { display: inline-flex; align-items: center; gap: .25rem; font-weight: 600; }
+  .need { background: #fff8dc; padding: .6rem .8rem; border-radius: 8px; margin-top: .6rem !important; }
+  .autos { display: grid; gap: 1rem; margin-top: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .autos :global(svg) { color: var(--teal-ink); margin-bottom: .5rem; }
+  .autos h3 { font-size: 1.15rem; }
+  .autos p { margin: 0; font-size: .95rem; }
+  .after-autos { margin-top: 1.25rem; max-width: 70ch; }
   .q li { display: grid; gap: .15rem; align-content: start; padding: .9rem 1rem; background: #fff8dc; border-left: 4px solid #c9a800; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .q span { color: var(--ink-2); font-size: .97rem; }
 
@@ -495,7 +560,7 @@ git push`}</code></pre>
   pre code { background: none; padding: 0; color: inherit; overflow-wrap: normal; }
   .ways-h { margin-top: 2.5rem; }
   .steps { padding-left: 1.3rem; display: grid; gap: .55rem; margin: .5rem 0 1rem; max-width: 72ch; }
-  .steps li { padding-left: .2rem; }
+  .steps li { padding-left: .2rem; min-width: 0; }
 
   .next { padding-left: 1.25rem; display: grid; gap: .75rem; }
   .end { margin-top: 2rem; }

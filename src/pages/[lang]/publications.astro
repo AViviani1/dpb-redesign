@@ -18,7 +18,7 @@ const updated = new Date(pubsUpdated).toLocaleDateString(it ? 'it-IT' : 'en-GB',
   lang={lang}
   path="publications/"
   title={it ? 'Pubblicazioni scientifiche' : 'Scientific publications'}
-  description={it ? `Tutte le ${works.length} pubblicazioni del dpb lab, aggiornate automaticamente, con ricerca per titolo, autore, rivista e anno.` : `All ${works.length} dpb lab publications, updated automatically, searchable by title, author, journal and year.`}
+  description={it ? `Tutte le ${works.length} pubblicazioni del dpb lab, con ricerca per titolo, autore, rivista e anno.` : `All ${works.length} dpb lab publications, searchable by title, author, journal and year.`}
 >
   <section class="page-head">
     <div class="wrap">
@@ -26,8 +26,8 @@ const updated = new Date(pubsUpdated).toLocaleDateString(it ? 'it-IT' : 'en-GB',
       <h1>{it ? 'Quello che abbiamo scoperto' : 'What we have found'}</h1>
       <p class="lead">
         {it
-          ? `${works.length} articoli, review e capitoli. L’elenco si aggiorna da solo dalla banca dati aperta OpenAlex: ogni nuovo articolo compare qui senza che nessuno debba inserirlo.`
-          : `${works.length} articles, reviews and chapters. The list updates itself from the open OpenAlex database: every new paper appears here without anyone adding it by hand.`}
+          ? `${works.length} articoli, review e capitoli. Cercate per titolo, autore o rivista, oppure filtrate per anno e tipo.`
+          : `${works.length} articles, reviews and chapters. Search by title, author or journal, or filter by year and type.`}
       </p>
       <p class="small muted">{it ? 'Ultimo aggiornamento' : 'Last updated'}: {updated} · {oaCount} open access</p>
     </div>
@@ -81,7 +81,7 @@ const updated = new Date(pubsUpdated).toLocaleDateString(it ? 'it-IT' : 'en-GB',
         </section>
       ))}
       <p class="muted" hidden data-empty>{it ? 'Nessuna pubblicazione trovata.' : 'No publications found.'}</p>
-      <p class="small muted source">{it ? 'Fonte: OpenAlex (openalex.org), banca dati bibliografica aperta. Eventuali lavori mancanti si possono aggiungere a mano.' : 'Source: OpenAlex (openalex.org), an open bibliographic database. Missing works can be added by hand.'}</p>
+      <p class="small muted source">{it ? 'Fonte: OpenAlex (openalex.org), banca dati bibliografica aperta.' : 'Source: OpenAlex (openalex.org), an open bibliographic database.'}</p>
     </div>
   </section>
 </Base>

@@ -117,11 +117,9 @@ const fmtDate = (d: string) => {
   </section>
 
   <!-- NEWS -->
-  <section class="section section--teal">
+  <section class="section section--teal" id="news">
     <div class="wrap">
-      <SectionHead eyebrow="News" title={it ? 'Dal lab' : 'From the lab'}>
-        <p class="small"><span class="tag tag--demo">Demo</span> {it ? 'Sezione che il lab aggiornerà in autonomia. Le notizie qui sono tratte da informazioni già pubbliche.' : 'A section the lab will update on its own. Items are based on information already public.'}</p>
-      </SectionHead>
+      <SectionHead eyebrow={it ? 'Dal lab' : 'From the lab'} title={it ? 'Notizie dal lab' : 'Lab news'} />
       <div class="grid grid--3">
         {news.map((n) => (
           <article class="card news">
@@ -141,7 +139,6 @@ const fmtDate = (d: string) => {
       <div>
         <p class="eyebrow">{it ? 'Pubblicazioni' : 'Publications'}</p>
         <h2>{it ? 'Ultimi articoli' : 'Latest papers'}</h2>
-        <p class="muted">{it ? 'Aggiornate automaticamente da OpenAlex: nessuno deve più copiarle a mano.' : 'Updated automatically from OpenAlex – nobody has to copy them by hand anymore.'}</p>
         <a class="btn btn--ghost" href={href(lang, 'publications/')}>{t(lang, 'allPubs')} ({works.length})</a>
       </div>
       <ul class="pub-list">
@@ -187,13 +184,13 @@ const fmtDate = (d: string) => {
 </Base>
 
 <style>
-  .hero { padding-block: clamp(1.75rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3rem); overflow: hidden; }
+  .hero { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.5rem); overflow-x: clip; }
   /* Come nel sito originale: logo completo a sinistra, nome del lab a destra */
-  .masthead { display: grid; grid-template-columns: clamp(96px, 26vw, 220px) 1fr; gap: clamp(1rem, 4vw, 2.75rem); align-items: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); }
+  .masthead { display: grid; grid-template-columns: clamp(96px, 22vw, 190px) minmax(0, 1fr); gap: clamp(1rem, 4vw, 2.75rem); align-items: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); }
   .masthead .logo { width: 100%; height: auto; }
   :global(html[data-theme="scuro"]) .masthead .logo { background: #f6f1e7; border-radius: 18px; padding: 8%; }
-  .masthead h1 { font-size: clamp(1.7rem, 6.2vw, 3.8rem); margin-bottom: .3em; }
-  .hero h1 em { font-style: italic; color: var(--teal-ink); font-weight: 500; }
+  .masthead h1 { font-size: clamp(1.4rem, 4.6vw, 2.9rem); margin-bottom: .3em; overflow-wrap: break-word; hyphens: auto; }
+  .hero h1 em { font-style: italic; color: var(--head-em); font-weight: 500; }
   .inst { font-weight: 700; color: var(--ink); margin: 0 0 .15rem; font-size: clamp(.92rem, 2.2vw, 1.15rem); }
   .motto { margin: 0; color: var(--coral-ink); font-size: clamp(.8rem, 1.8vw, .95rem); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
   .director { display: flex; align-items: center; gap: .65rem; margin: 1rem 0 0; font-size: .95rem; color: var(--ink-2); }
@@ -202,7 +199,7 @@ const fmtDate = (d: string) => {
   @media (max-width: 560px) {
     .director { grid-column: 1 / -1; }
     .masthead > div { display: contents; }
-    .masthead { grid-template-columns: 96px 1fr; grid-template-areas: 'logo title' 'logo inst' 'logo motto' 'dir dir'; row-gap: .1rem; }
+    .masthead { grid-template-columns: 84px minmax(0, 1fr); column-gap: .9rem; grid-template-areas: 'logo title' 'logo inst' 'logo motto' 'dir dir'; row-gap: .1rem; }
     .masthead .logo { grid-area: logo; align-self: center; }
     .masthead h1 { grid-area: title; align-self: end; }
     .inst { grid-area: inst; }

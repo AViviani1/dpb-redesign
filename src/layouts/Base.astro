@@ -66,6 +66,7 @@ const siteUrl = (Astro.site?.toString() ?? '').replace(/\/$/, '');
     <div class="preview-banner" lang="it">
       <div class="wrap pb">
         <a class="pb-back" href={`${root()}proposta/`}><Icon name="arrow-left" size={16} /> Torna alla pagina della proposta</a>
+        <p class="pb-note"><strong>Prova diverse combinazioni di Tema e Testo.</strong> <span>Questa barra serve solo per l’anteprima e non sarà nel sito finale.</span></p>
         <div class="pb-tools">
           <label>
             <span>Tema</span>
@@ -245,7 +246,9 @@ const siteUrl = (Astro.site?.toString() ?? '').replace(/\/$/, '');
   .pb { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; align-items: center; justify-content: space-between; padding-block: .45rem; }
   .pb-back { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; color: #fff; font-weight: 700; text-decoration: none; }
   .pb-back:hover { color: #fff; text-decoration: underline; }
-  .pb-tools { display: flex; gap: .5rem .9rem; flex: 1 1 auto; justify-content: flex-end; }
+  .pb-note { margin: 0; color: #d9d3c8; font-size: .8rem; line-height: 1.35; flex: 1 1 260px; }
+  .pb-note strong { color: #fff; }
+  .pb-tools { display: flex; gap: .5rem .9rem; flex: 0 1 auto; justify-content: flex-end; }
   .pb-tools label { display: flex; align-items: center; gap: .4rem; min-width: 0; flex: 0 1 auto; }
   .pb-tools span { font-weight: 700; color: #c9c3b8; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
   .pb-tools select {
@@ -256,7 +259,8 @@ const siteUrl = (Astro.site?.toString() ?? '').replace(/\/$/, '');
   .pb-tools select:hover { border-color: #8a9092; }
   .pb-tools option { background: #fff; color: #222; }
   @media (max-width: 639px) {
-    .pb { justify-content: center; }
+    .pb { justify-content: center; text-align: center; }
+    .pb-note { flex-basis: 100%; }
     .pb-tools { flex-basis: 100%; justify-content: stretch; }
     .pb-tools label { flex: 1 1 0; }
     .pb-tools select { flex: 1; width: 100%; }
@@ -294,13 +298,13 @@ const siteUrl = (Astro.site?.toString() ?? '').replace(/\/$/, '');
   }
   .lang-switch .knob {
     position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); border-radius: 999px;
-    background: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: transform .18s ease;
+    background: var(--btn); box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: transform .18s ease;
   }
   .lang-switch[data-lang='it'] .knob { transform: translateX(100%); }
   .lang-switch .opt { position: relative; text-align: center; color: var(--ink-2); transition: color .18s; }
   .lang-switch[data-lang='en'] .opt[lang='en'], .lang-switch[data-lang='it'] .opt[lang='it'] { color: var(--cream); }
   @media (hover: hover) { .lang-switch:hover { border-color: var(--teal); } }
-  .menu-btn { flex: none; width: 48px; height: 48px; border: 0; background: var(--ink); border-radius: 50%; cursor: pointer; display: grid; place-content: center; }
+  .menu-btn { flex: none; width: 48px; height: 48px; border: 0; background: var(--btn); border-radius: 50%; cursor: pointer; display: grid; place-content: center; }
   .burger { display: grid; gap: 5px; width: 20px; }
   .burger span { height: 2px; background: var(--cream); border-radius: 2px; transition: transform .2s, opacity .2s; }
   .menu-btn[aria-expanded='true'] .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }

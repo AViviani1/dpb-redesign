@@ -17,6 +17,11 @@
   --coral-ink: #b8432d;
   --coral-soft: #f8ddd5;
   --line: #e2d8c6;
+  /* Ruoli dei colori (i temi dell'anteprima li cambiano) */
+  --head: var(--ink);        /* titoli */
+  --head-em: var(--teal-ink); /* parola evidenziata nei titoli */
+  --btn: var(--ink);         /* pulsanti principali, menu, selettore lingua */
+  --btn-hover: var(--teal-ink);
   --footer-bg: #2a2d2e;
   --gold-soft: #f1e6c8;
   --gold-ink: #7a5a12;
@@ -53,20 +58,20 @@ a { color: var(--teal-ink); text-underline-offset: 0.18em; text-decoration-thick
 a:hover { color: var(--coral-ink); }
 :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; border-radius: 4px; }
 
-h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 600; line-height: 1.15; margin: 0 0 0.5em; letter-spacing: -0.01em; font-variation-settings: 'SOFT' 50, 'WONK' 0; }
-h1 { font-size: clamp(2.1rem, 6.5vw, 3.6rem); }
-h2 { font-size: clamp(1.6rem, 4.2vw, 2.4rem); }
-h3 { font-size: clamp(1.2rem, 2.6vw, 1.45rem); }
+h1, h2, h3, h4 { color: var(--head); font-family: var(--font-head); font-weight: 600; line-height: 1.15; margin: 0 0 0.5em; letter-spacing: -0.01em; font-variation-settings: 'SOFT' 50, 'WONK' 0; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.9rem); }
+h2 { font-size: clamp(1.4rem, 3.3vw, 1.95rem); }
+h3 { font-size: clamp(1.1rem, 2.2vw, 1.28rem); }
 p { margin: 0 0 1em; }
-.lead { font-size: clamp(1.15rem, 2.4vw, 1.35rem); color: var(--ink-2); max-width: 62ch; }
+.lead { font-size: clamp(1.08rem, 2vw, 1.22rem); color: var(--ink-2); max-width: 62ch; }
 .muted { color: var(--ink-2); }
 .small { font-size: 0.9rem; }
 .prose { max-width: 68ch; }
 .prose p { text-align: left; }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
-.section { padding-block: clamp(3rem, 8vw, 6rem); }
-.section--tight { padding-block: clamp(2rem, 5vw, 3.5rem); }
+.section { padding-block: clamp(2.25rem, 5.5vw, 4rem); }
+.section--tight { padding-block: clamp(1.5rem, 4vw, 2.5rem); }
 .section--paper { background: var(--paper); }
 .section--teal { background: var(--teal-soft); }
 
@@ -85,8 +90,8 @@ p { margin: 0 0 1em; }
   font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; transition: transform .15s, background .15s, color .15s;
 }
 @media (hover: hover) { .btn:hover { transform: translateY(-1px); } }
-.btn--primary { background: var(--ink); color: var(--cream); }
-.btn--primary:hover { background: var(--teal-ink); color: var(--cream); }
+.btn--primary { background: var(--btn); color: var(--cream); }
+.btn--primary:hover { background: var(--btn-hover); color: var(--cream); }
 .btn--coral { background: var(--coral); color: #fff; }
 .btn--coral:hover { background: var(--coral-ink); color: #fff; }
 .btn--ghost { border-color: var(--ink); color: var(--ink); background: transparent; }
@@ -125,7 +130,7 @@ p { margin: 0 0 1em; }
 }
 
 /* ===== Sezioni pagina ===== */
-.page-head { padding-block: clamp(2.5rem, 7vw, 5rem) clamp(1.5rem, 4vw, 2.5rem); }
+.page-head { padding-block: clamp(1.75rem, 5vw, 3.5rem) clamp(1rem, 3vw, 1.75rem); }
 .page-head h1 { max-width: 20ch; }
 
 .jump {
@@ -146,7 +151,7 @@ p { margin: 0 0 1em; }
   min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
   font: 600 .95rem var(--font-body); color: var(--ink); cursor: pointer;
 }
-.chip[aria-pressed='true'] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.chip[aria-pressed='true'] { background: var(--btn); color: var(--cream); border-color: var(--btn); }
 .input {
   width: 100%; min-height: 48px; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: var(--paper); font: 1rem var(--font-body); color: var(--ink);
@@ -173,7 +178,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 .back-top {
   position: fixed; right: 1rem; bottom: 1rem; z-index: 30; width: 48px; height: 48px; border-radius: 50%; border: 0;
-  background: var(--ink); color: var(--cream); display: grid; place-content: center; box-shadow: var(--shadow);
+  background: var(--btn); color: var(--cream); display: grid; place-content: center; box-shadow: var(--shadow);
   opacity: 0; pointer-events: none; transition: opacity .2s; cursor: pointer;
 }
 .back-top.show { opacity: 1; pointer-events: auto; }
