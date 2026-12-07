@@ -35,7 +35,9 @@ Il sito è statico: `npm run build` produce `dist/`, che si carica così com'è 
 - **In una sottocartella** (es. GitHub Pages `https://utente.github.io/dpb-redesign/`): aggiungere `BASE_PATH=/dpb-redesign`
 
 L'anteprima attuale è pubblicata da `.github/workflows/deploy.yml` su GitHub Pages.
-Per il sito definitivo vanno tolti il banner "Demo" (`src/layouts/Base.astro`), il tag `noindex` e `public/robots.txt`.
+Per il sito definitivo vanno tolti: la barra dell'anteprima con i menu Tema/Testo (`src/layouts/Base.astro`, `src/lib/demo.ts`, `src/styles/demo-fonts.css`), la pagina `src/pages/proposta.astro`, il tag `noindex` e `public/robots.txt`. Tema e carattere scelti si fissano in `src/styles/global.css`.
+
+Nell'anteprima, tema e carattere si possono preimpostare nel link: `?theme=scuro&font=inter` (valori in `src/lib/demo.ts`).
 
 ## Pubblicazioni
 

@@ -1,0 +1,16 @@
+/* SOLO PER L'ANTEPRIMA: caratteri da provare dal menu "Testo".
+   I file dei font vengono scaricati dal browser solo quando il carattere è in uso. */
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow/700.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/playfair-display';
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/700.css';
+@import '@fontsource-variable/lora';
+@import '@fontsource-variable/nunito-sans';

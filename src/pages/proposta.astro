@@ -1,8 +1,16 @@
 ---
+/**
+ * Pagina di presentazione per il lab: NON fa parte del sito.
+ * Nel sito definitivo va eliminata insieme alla barra dell'anteprima.
+ */
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { href } from '../lib/i18n';
 import { works } from '../lib/pubs';
+import { videos } from '../data/content';
+import { themes, fonts } from '../lib/demo';
+
+const REPO = 'https://github.com/AViviani1/dpb-redesign';
 
 const compare: [string, string, string][] = [
   ['Smartphone', 'Il testo della home esce dallo schermo; intestazione affollata; caratteri piccoli e giustificati.', 'Progettato prima per il telefono: menu a tutto schermo, testo grande, pulsanti facili da toccare.'],
@@ -17,12 +25,44 @@ const compare: [string, string, string][] = [
   ['Google', 'Titoli generici (“dpb | people”), nessuna descrizione.', 'Titolo e descrizione per ogni pagina, anteprime curate quando un link viene condiviso.'],
 ];
 
-const fixed = [
-  'Refusi corretti: “supporto”, “opportunitity”, “Paricipating”, “meanging”, “sorrounds”, “mithocondria”, “dppb”, “Barcelon”, “Sustainable Developmental Goals”.',
-  'Frase troncata del progetto MILLE sistemata.',
-  'Indirizzo della pagina testimonianze (/testimonals) e titolo sbagliato della scheda (“dpb | projects”).',
-  'Link puliti, senza parametri di tracciamento di Instagram, Facebook e Amazon.',
-  'I video delle interviste, prima nascosti dentro riquadri HTML, ora hanno titolo e canale.',
+/** Refusi: [dove, frase originale con <del>, frase corretta con <ins>, nota] */
+const typos: [string, string, string, string][] = [
+  ['Research projects › PICCOLI',
+    'How can we <del>supporto</del> continuity of family-centered care for parents of infants born preterm…',
+    'How can we <ins>support</ins> continuity of family-centered care…',
+    '“supporto” è la parola italiana finita per sbaglio in una frase inglese.'],
+  ['Research projects › 2-BRAINED (e SPHERE)',
+    'Is an early parenting intervention <del>capable of protect</del> synchrony in at-risk conditions?',
+    'Is an early parenting intervention <ins>capable of protecting</ins> synchrony…',
+    'In inglese dopo “capable of” serve la forma in -ing.'],
+  ['Research projects › SEA-URCHIN',
+    'What is the role of acoustic elements to shape infant relational <del>meanging</del>-making processes?',
+    'What role do acoustic elements play in shaping infant relational <ins>meaning</ins>-making?',
+    'Lettere invertite in “meaning”.'],
+  ['Research projects › SEA-URCHIN',
+    'We explore different features of the acoustic environment <del>the sorrounds</del> first-year and second-year infants…',
+    'We explore features of the acoustic environment <ins>that surrounds</ins> infants in their first and second year…',
+    '“the” al posto di “that” e “surrounds” scritto male.'],
+  ['Research projects › BEYOND',
+    'We explore the epigenetic (DNA methylation and <del>mithocondria</del> allostatic load markers) correlates…',
+    'We explore the epigenetic correlates (DNA methylation and <ins>mitochondrial</ins> allostatic load markers)…',
+    'Errore di ortografia, e serve l’aggettivo (“mitochondrial”), non il sostantivo.'],
+  ['Wall of memories › Lucia Cagliero',
+    'Being part of the lab was a great <del>opportunitity</del> for my personal and academic growth. <del>Paricipating</del> in the “lab life”…',
+    'Being part of the lab was a great <ins>opportunity</ins> for my personal and academic growth. <ins>Participating</ins> in the “lab life”…',
+    'Due errori di battitura nella stessa testimonianza.'],
+  ['Wall of memories › Yaren Gunay',
+    'The <del>dppb</del> lab was a transformative place, where I was treated not just as a student, but as a <del>colleague..</del>',
+    'The <ins>dpb</ins> lab was a transformative place, where I was treated not just as a student, but as a <ins>colleague.</ins>',
+    'Nome del lab sbagliato e doppio punto finale.'],
+  ['Who we are › Visiting scholars',
+    'Roser Palau Costafreda & Carlota Alcover Van de Walle – ESIMAr, <del>Barcelon</del>, Spain',
+    'ESIMAr, <ins>Barcelona</ins>, Spain',
+    'Manca l’ultima lettera.'],
+  ['Home › Obiettivi ONU',
+    'Sustainable <del>Developmental</del> Goals',
+    'Sustainable <ins>Development</ins> Goals',
+    'Il nome ufficiale degli obiettivi dell’ONU è “Sustainable Development Goals”.'],
 ];
 
 const verify = [
@@ -34,98 +74,421 @@ const verify = [
   ['Traduzioni', 'Testi dei progetti e ruoli tradotti in italiano da noi: da rileggere.'],
   ['Pagine demo', 'Contenuti di “Partecipa”, “Unisciti a noi”, news e biografie sono proposte da completare.'],
 ];
+
+const hosts = [
+  { name: 'GitHub Pages', cost: 'Gratis', note: 'È dove gira questa anteprima. Il sito si ripubblica da solo a ogni modifica dei file.', url: 'https://pages.github.com/' },
+  { name: 'Netlify', cost: 'Gratis (piano base)', note: 'Si collega al repository in pochi clic; offre anche la ricezione dei moduli, utile per “Partecipa a uno studio”.', url: 'https://www.netlify.com/' },
+  { name: 'Cloudflare Pages', cost: 'Gratis', note: 'Come Netlify, con una rete veloce in tutta Europa e nessun limite pratico di visite per un sito di laboratorio.', url: 'https://pages.cloudflare.com/' },
+  { name: 'Server dell’Università o del Mondino', cost: 'Gratis, se l’ufficio IT lo concede', note: 'Basta copiare la cartella del sito sul server: non servono database né PHP.' },
+  { name: 'Hosting tradizionale (es. Aruba)', cost: 'Pochi euro l’anno', note: 'Si carica la cartella del sito via FTP, come un normale insieme di file.' },
+];
+
+const files = [
+  ['src/data/people.ts', 'Staff, studenti, alumni e visiting scholar'],
+  ['src/data/projects.ts', 'Progetti e aree di ricerca'],
+  ['src/data/content.ts', 'Libri, podcast, video, stampa, testimonianze, news, galleria'],
+  ['src/lib/i18n.ts', 'Voci del menu e testi brevi in italiano e inglese'],
+  ['public/img/', 'Foto e loghi'],
+  ['src/data/publications.json', 'Pubblicazioni: si aggiorna da solo, non va modificato a mano'],
+];
+
+const sections = [
+  ['prima-dopo', 'Prima e dopo'],
+  ['sistemato', 'Già sistemato'],
+  ['verificare', 'Da verificare'],
+  ['hosting', 'Hosting e costi'],
+  ['gestione', 'Come si modifica'],
+  ['passi', 'Prossimi passi'],
+];
 ---
 <Base
   lang="it"
   path=""
+  bare
   title="Proposta di redesign · dpb lab"
-  description="Cosa cambia tra il sito attuale del dpb lab e la proposta di nuovo sito."
+  description="Documento di presentazione: cosa cambia tra il sito attuale del dpb lab e il nuovo sito proposto, e come si gestisce."
 >
-  <section class="page-head">
-    <div class="wrap">
-      <p class="eyebrow">Proposta di redesign</p>
-      <h1>Un sito all’altezza della ricerca del lab</h1>
-      <p class="lead">Questa è un’anteprima funzionante del nuovo sito del Developmental Psychobiology Lab. I contenuti sono quelli veri del sito attuale, corretti e riorganizzati; le parti segnate come <span class="tag tag--demo">Demo</span> sono proposte da completare insieme.</p>
-      <div class="btn-row">
-        <a class="btn btn--primary" href={href('it')}>Apri il nuovo sito <Icon name="arrow-right" size={18} /></a>
-        <a class="btn btn--ghost" href="https://www.devpsychobiology.com/" rel="noopener" target="_blank">Confronta con il sito attuale <Icon name="external" size={18} /></a>
-      </div>
-    </div>
-  </section>
+  <div class="doc-strip">
+    <div class="wrap"><Icon name="doc" size={18} /> Documento di presentazione · questa pagina non fa parte del nuovo sito</div>
+  </div>
 
-  <section class="section section--paper">
-    <div class="wrap">
-      <h2>Prima e dopo</h2>
-      <div class="compare" role="table" aria-label="Confronto tra sito attuale e proposta">
-        <div class="row head" role="row"><span role="columnheader"></span><span role="columnheader">Oggi</span><span role="columnheader">Con il nuovo sito</span></div>
-        {compare.map(([k, before, after]) => (
-          <div class="row" role="row">
-            <strong role="rowheader">{k}</strong>
-            <span role="cell" class="before"><span class="lbl">Oggi</span>{before}</span>
-            <span role="cell" class="after"><span class="lbl">Nuovo</span>{after}</span>
-          </div>
-        ))}
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <h1>Proposta di redesign</h1>
+        <p class="lead">Questa pagina accompagna l’anteprima del nuovo sito del Developmental Psychobiology Lab. Spiega cosa cambia rispetto al sito attuale, quali errori sono già stati corretti, cosa resta da verificare con voi e come il nuovo sito si pubblica e si aggiorna.</p>
+        <p class="muted">L’anteprima del sito si apre in una nuova scheda. Le parti segnate come <span class="tag tag--demo">Demo</span> sono proposte da completare insieme; dalla barra scura in alto potete provare {themes.length} combinazioni di colori e {fonts.length} caratteri diversi.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={href('en')} target="_blank" rel="noopener">Apri l’anteprima del nuovo sito <Icon name="external" size={18} /></a>
+          <a class="btn btn--ghost" href="https://www.devpsychobiology.com/" rel="noopener" target="_blank">Apri il sito attuale <Icon name="external" size={18} /></a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="wrap two">
-      <div>
+    <nav class="jump" aria-label="Sezioni della pagina">
+      <div class="wrap"><ul>{sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul></div>
+    </nav>
+
+    <section class="section section--paper" id="prima-dopo">
+      <div class="wrap">
+        <h2>Prima e dopo</h2>
+        <div class="compare" role="table" aria-label="Confronto tra sito attuale e proposta">
+          <div class="row head" role="row"><span role="columnheader"></span><span role="columnheader">Oggi</span><span role="columnheader">Con il nuovo sito</span></div>
+          {compare.map(([k, before, after]) => (
+            <div class="row" role="row">
+              <strong role="rowheader">{k}</strong>
+              <span role="cell" class="before"><span class="lbl">Oggi</span>{before}</span>
+              <span role="cell" class="after"><span class="lbl">Nuovo</span>{after}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sistemato">
+      <div class="wrap">
         <h2>Già sistemato</h2>
-        <ul class="list ok">{fixed.map((f) => <li><Icon name="check" size={20} /> <span>{f}</span></li>)}</ul>
+        <p class="muted intro">Errori presenti oggi su devpsychobiology.com e già corretti nel nuovo sito. Aprite ogni voce per vedere dove si trova l’errore, il testo di prima e quello corretto.</p>
+
+        <div class="fixes">
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><Icon name="check" size={20} /> {typos.length} refusi nei testi in inglese</span>
+              <span class="fix-where">Progetti, testimonianze, persone, home</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              {typos.map(([where, was, now, note]) => (
+                <div class="typo">
+                  <p class="where">{where}</p>
+                  <p class="was"><span class="lbl lbl--before">Prima</span><span set:html={was} /></p>
+                  <p class="now"><span class="lbl lbl--after">Ora</span><span set:html={now} /></p>
+                  <p class="note">{note}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><Icon name="check" size={20} /> Frase interrotta nel progetto MILLE</span>
+              <span class="fix-where">Research projects › MILLE</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <div class="typo">
+                <p class="was"><span class="lbl lbl--before">Prima</span>…a reliable companion app to support parenting and to nurture the parentome <del>- the place where development ?</del></p>
+                <p class="now"><span class="lbl lbl--after">Ora</span>…a reliable companion app that supports parenting and nurtures the parentome<ins>?</ins></p>
+                <p class="note">La domanda di ricerca si interrompeva a metà. L’abbiamo chiusa senza inventare il seguito: se la frase originale continuava, la completiamo con voi.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><Icon name="check" size={20} /> Pagina delle testimonianze: indirizzo e titolo sbagliati</span>
+              <span class="fix-where">Wall of memories</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <div class="typo">
+                <p class="where">Indirizzo della pagina</p>
+                <p class="was"><span class="lbl lbl--before">Prima</span>devpsychobiology.com/<del>testimonals</del></p>
+                <p class="now"><span class="lbl lbl--after">Ora</span>le testimonianze sono nella pagina “Unisciti a noi”, sezione <ins>/join/#stories</ins></p>
+              </div>
+              <div class="typo">
+                <p class="where">Titolo nella scheda del browser e nei risultati di Google</p>
+                <p class="was"><span class="lbl lbl--before">Prima</span>“dpb | <del>projects</del>” (lo stesso della pagina progetti)</p>
+                <p class="now"><span class="lbl lbl--after">Ora</span>“<ins>Unisciti a noi · dpb lab</ins>”, e ogni pagina ha un titolo e una descrizione propri</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><Icon name="check" size={20} /> Link con parametri di tracciamento</span>
+              <span class="fix-where">Menu, pubblicazioni, libri, stampa</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <div class="typo">
+                <p class="where">Link a Linktree (pagina “paper selection”)</p>
+                <p class="was"><span class="lbl lbl--before">Prima</span>il link si portava dietro parametri di Instagram e Facebook, come <del>?utm_source=ig&amp;utm_medium=social…&amp;fbclid=…</del></p>
+                <p class="now"><span class="lbl lbl--after">Ora</span>Linktree non serve più: le pubblicazioni sono nel sito, in una pagina con ricerca e filtri.</p>
+              </div>
+              <div class="typo">
+                <p class="where">Libri su Amazon e articoli di Repubblica</p>
+                <p class="was"><span class="lbl lbl--before">Prima</span>indirizzi lunghi con <del>parametri di tracciamento e di accesso</del></p>
+                <p class="now"><span class="lbl lbl--after">Ora</span>indirizzi puliti, per esempio <ins>amazon.it/dp/1032766158</ins></p>
+                <p class="note">I parametri di tracciamento dicono a terzi da dove arriva il visitatore e, nel caso di Repubblica, erano legati all’accesso di chi aveva copiato il link.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><Icon name="check" size={20} /> Video delle interviste senza titolo</span>
+              <span class="fix-where">Press and media › dpb lab on screen</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <div class="typo">
+                <p class="was"><span class="lbl lbl--before">Prima</span>7 riquadri incorporati senza titolo né descrizione: non si capisce cosa siano finché non si avviano, e caricano YouTube (con i suoi cookie) appena si apre la pagina.</p>
+                <p class="now"><span class="lbl lbl--after">Ora</span>ogni video ha titolo, canale e lingua, e YouTube si carica solo quando si preme “play”:</p>
+                <ul class="vids">{videos.map((v) => <li><strong>{v.title}</strong> <span class="muted">· {v.channel} · {v.lang}</span></li>)}</ul>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
-      <div>
+    </section>
+
+    <section class="section section--paper" id="verificare">
+      <div class="wrap">
         <h2>Da verificare con voi</h2>
+        <p class="muted intro">Punti su cui non abbiamo voluto inventare nulla: servono le vostre informazioni.</p>
         <ul class="list q">{verify.map(([k, v]) => <li><strong>{k}</strong><span>{v}</span></li>)}</ul>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section section--teal">
-    <div class="wrap">
-      <h2>Libertà di hosting, costi più bassi</h2>
-      <div class="grid grid--3">
-        <div class="card"><Icon name="globe" size={28} /><h3>Nessun vincolo</h3><p class="muted">Il sito è un insieme di file statici: funziona su qualunque hosting (server dell’università, Aruba, Netlify…) e sul dominio attuale devpsychobiology.com.</p></div>
-        <div class="card"><Icon name="coins" size={28} /><h3>Costi di gestione minimi</h3><p class="muted">Niente abbonamento Wix: un sito statico si ospita gratis o con pochi euro l’anno. Resta solo il costo del dominio.</p></div>
-        <div class="card"><Icon name="doc" size={28} /><h3>Modificabile da voi</h3><p class="muted">Con un pannello di gestione dei contenuti il lab aggiorna persone, progetti, news e libri da browser, senza programmare.</p></div>
+    <section class="section section--teal" id="hosting">
+      <div class="wrap">
+        <h2>Libertà di hosting, costi più bassi</h2>
+        <p class="intro">Il nuovo sito è un insieme di file statici (pagine HTML, fogli di stile e immagini): non usa database e non ha bisogno di un abbonamento come Wix. Per questo può stare quasi ovunque, anche gratis.</p>
+        <div class="hosts">
+          {hosts.map((h) => (
+            <div class="host">
+              <h3>{h.url ? <a href={h.url} rel="noopener" target="_blank">{h.name}</a> : h.name}</h3>
+              <p class="cost">{h.cost}</p>
+              <p class="muted">{h.note}</p>
+            </div>
+          ))}
+        </div>
+        <div class="card domain">
+          <Icon name="globe" size={28} />
+          <div>
+            <h3>E il dominio devpsychobiology.com?</h3>
+            <p class="muted">Resta lo stesso. L’unico costo fisso è il rinnovo del dominio (indicativamente 10-20 € l’anno). Se oggi è registrato tramite Wix si trasferisce a un altro registrar, oppure si cambia solo la sua configurazione (DNS) per puntarlo al nuovo hosting. Il passaggio si fa senza interrompere il sito.</p>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="wrap prose">
-      <h2>Prossimi passi</h2>
-      <ol class="next">
-        <li><strong>Il vostro feedback</strong> su struttura, grafica e testi di questa anteprima.</li>
-        <li><strong>Contenuti mancanti</strong>: punti da verificare, biografie, studi aperti per le famiglie, opportunità per gli studenti.</li>
-        <li><strong>Pannello di gestione</strong> per aggiornare il sito in autonomia, e modulo “Partecipa” collegato all’email del lab.</li>
-        <li><strong>Pubblicazione</strong> sul dominio devpsychobiology.com, senza interruzioni del servizio.</li>
-      </ol>
-    </div>
-  </section>
+    <section class="section" id="gestione">
+      <div class="wrap">
+        <h2>Come si modifica il sito</h2>
+        <div class="astro">
+          <div>
+            <h3>Cos’è Astro</h3>
+            <p>Il sito è costruito con <a href="https://astro.build" rel="noopener" target="_blank">Astro</a>, uno strumento gratuito e open source per creare siti veloci. I contenuti (persone, progetti, libri, video…) stanno in pochi file di testo ordinati; Astro li inserisce nei modelli di pagina e produce una cartella con le pagine pronte, che si carica sull’hosting scelto.</p>
+            <p class="muted">In pratica: si modifica un file di testo, il sito si rigenera e si pubblica. Non c’è un database da mantenere né plugin da aggiornare.</p>
+          </div>
+          <div class="card files">
+            <h3>Dove sono i contenuti</h3>
+            <dl>{files.map(([f, d]) => <><dt><code>{f}</code></dt><dd>{d}</dd></>)}</dl>
+          </div>
+        </div>
+
+        <h3 class="ways-h">Tre modi per aggiornare il sito</h3>
+        <div class="fixes">
+          <details class="fix" open>
+            <summary>
+              <span class="fix-t"><span class="num">1</span> Con un pannello di gestione (consigliato per il lab)</span>
+              <span class="fix-where">Nessuna competenza tecnica · da completare</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <p>Al sito si può aggiungere un pannello di gestione dei contenuti (per esempio <a href="https://pagescms.org" rel="noopener" target="_blank">Pages CMS</a> o <a href="https://decapcms.org" rel="noopener" target="_blank">Decap CMS</a>, entrambi gratuiti). Funziona come l’editor di Wix, ma con moduli semplici:</p>
+              <ol class="steps">
+                <li>Si apre il pannello dal browser e si accede con il proprio account.</li>
+                <li>Si sceglie cosa modificare: <em>Persone</em>, <em>Progetti</em>, <em>Libri</em>, <em>News</em>…</li>
+                <li>Si compilano i campi (nome, ruolo, foto, testo in italiano e in inglese) e si preme <em>Salva</em>.</li>
+                <li>Dopo uno o due minuti la modifica è online.</li>
+              </ol>
+              <p class="muted">È uno dei prossimi passi: lo configuriamo dopo il vostro feedback sulla struttura.</p>
+            </div>
+          </details>
+
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><span class="num">2</span> Dal browser, modificando i file su GitHub</span>
+              <span class="fix-where">Senza installare nulla</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <p>Esempio: aggiungere una nuova persona allo staff.</p>
+              <ol class="steps">
+                <li>Aprire il <a href={REPO} rel="noopener" target="_blank">repository del sito</a> su GitHub (serve un account con i permessi di modifica).</li>
+                <li>Entrare in <code>src/data/</code> e aprire <code>people.ts</code>.</li>
+                <li>Premere l’icona a matita (<em>Edit this file</em>).</li>
+                <li>Copiare il blocco di una persona esistente e cambiare i dati:
+<pre><code>{`{
+  slug: 'mario-rossi', name: 'Mario Rossi', degree: 'PhD',
+  profession: { en: 'Psychologist', it: 'Psicologo' },
+  position: { en: 'Postdoctoral fellow', it: 'Assegnista di ricerca' },
+  affiliation: 'unipv', photo: 'people/mario-rossi.webp',
+},`}</code></pre>
+                </li>
+                <li>Caricare la foto in <code>public/img/people/</code> con <em>Add file › Upload files</em>.</li>
+                <li>Premere <em>Commit changes</em>. Il sito si ripubblica da solo in un paio di minuti.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><span class="num">3</span> Sul proprio computer con Astro</span>
+              <span class="fix-where">Per chi ha un po’ di dimestichezza tecnica</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <p>Permette di vedere le modifiche in tempo reale prima di pubblicarle.</p>
+              <ol class="steps">
+                <li>Installare <a href="https://nodejs.org" rel="noopener" target="_blank">Node.js</a> (versione LTS) e <a href="https://git-scm.com" rel="noopener" target="_blank">Git</a>.</li>
+                <li>Scaricare il sito e installare i componenti (una volta sola):
+<pre><code>{`git clone ${REPO}.git
+cd dpb-redesign
+npm install`}</code></pre>
+                </li>
+                <li>Avviare l’anteprima locale e aprire <code>http://localhost:4321</code> nel browser:
+<pre><code>npm run dev</code></pre>
+                  Ogni volta che si salva un file, la pagina nel browser si aggiorna da sola.
+                </li>
+                <li>Creare la versione da pubblicare:
+<pre><code>npm run build</code></pre>
+                  Il risultato è la cartella <code>dist/</code>: va caricata così com’è sull’hosting (via FTP o con l’upload dell’hosting).
+                </li>
+                <li>Se il sito è collegato a GitHub, basta invece salvare le modifiche nel repository:
+<pre><code>{`git add .
+git commit -m "Aggiunta Mario Rossi allo staff"
+git push`}</code></pre>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="fix">
+            <summary>
+              <span class="fix-t"><Icon name="globe" size={20} /> Come si pubblica su Netlify o Cloudflare (gratis)</span>
+              <span class="fix-where">Una volta sola, circa 10 minuti</span>
+              <Icon name="chevron" size={20} class="chev" />
+            </summary>
+            <div class="fix-body">
+              <ol class="steps">
+                <li>Creare un account gratuito su <a href="https://www.netlify.com/" rel="noopener" target="_blank">Netlify</a> o <a href="https://pages.cloudflare.com/" rel="noopener" target="_blank">Cloudflare Pages</a>.</li>
+                <li>Scegliere <em>Importa da Git</em> e selezionare il repository del sito.</li>
+                <li>Impostare il comando di build <code>npm run build</code> e la cartella <code>dist</code>.</li>
+                <li>Aggiungere la variabile <code>SITE_URL</code> con valore <code>https://www.devpsychobiology.com</code>.</li>
+                <li>Collegare il dominio devpsychobiology.com dalle impostazioni <em>Domains</em>: il servizio indica i valori DNS da inserire.</li>
+              </ol>
+              <p class="muted">Da quel momento ogni modifica salvata (dal pannello, da GitHub o dal computer) viene pubblicata in automatico.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="card auto">
+          <Icon name="doc" size={28} />
+          <div>
+            <h3>Le pubblicazioni si aggiornano da sole</h3>
+            <p class="muted">Ogni lunedì il sito scarica le nuove pubblicazioni da <a href="https://openalex.org" rel="noopener" target="_blank">OpenAlex</a>, la banca dati aperta della ricerca, partendo dagli ORCID dei ricercatori. Non serve fare nulla: un nuovo articolo compare sul sito entro una settimana.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--paper" id="passi">
+      <div class="wrap prose">
+        <h2>Prossimi passi</h2>
+        <ol class="next">
+          <li><strong>Il vostro feedback</strong> su struttura, grafica e testi dell’anteprima, compresa la scelta di colori e caratteri.</li>
+          <li><strong>Contenuti mancanti</strong>: punti da verificare, biografie, studi aperti per le famiglie, opportunità per gli studenti.</li>
+          <li><strong>Pannello di gestione</strong> per aggiornare il sito in autonomia, e modulo “Partecipa” collegato all’email del lab.</li>
+          <li><strong>Pubblicazione</strong> sul dominio devpsychobiology.com, senza interruzioni del servizio.</li>
+        </ol>
+        <p class="btn-row end">
+          <a class="btn btn--primary" href={href('en')} target="_blank" rel="noopener">Apri l’anteprima del nuovo sito <Icon name="external" size={18} /></a>
+        </p>
+      </div>
+    </section>
+  </main>
 </Base>
 
 <style>
+  .doc-strip { background: #fff3c4; color: #5a4600; border-bottom: 1px dashed #c9a800; font-size: .88rem; font-weight: 700; }
+  .doc-strip .wrap { display: flex; gap: .5rem; align-items: center; padding-block: .55rem; }
+  .doc-strip :global(svg) { flex: none; }
+  .page-head .muted { max-width: 62ch; }
+  .page-head .btn-row { margin-top: 1.5rem; }
+  .jump { top: 0; }
+  .intro { max-width: 62ch; }
+
   .compare { margin-top: 1.5rem; border-top: 2px solid var(--ink); }
   .row { display: grid; gap: .5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
   .row.head { display: none; }
   .lbl { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-right: .5rem; padding: .1rem .45rem; border-radius: 4px; }
   .before { color: var(--ink-2); }
-  .before .lbl { background: var(--cream-2); }
-  .after .lbl { background: var(--teal-soft); color: var(--teal-ink); }
+  .before .lbl, .lbl--before { background: var(--cream-2); color: var(--ink-2); }
+  .after .lbl, .lbl--after { background: var(--teal-soft); color: var(--teal-ink); }
   @media (min-width: 860px) {
     .row { grid-template-columns: 160px 1fr 1fr; gap: 2rem; }
     .row.head { display: grid; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
-    .lbl { display: none; }
+    .row .lbl { display: none; }
   }
-  .two { display: grid; gap: 3rem; }
-  @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; gap: 4rem; } }
-  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
-  .ok li { display: flex; gap: .65rem; }
-  .ok :global(svg) { flex: none; color: var(--teal-ink); margin-top: .2rem; }
-  .q li { display: grid; gap: .15rem; padding: .9rem 1rem; background: #fff8dc; border-left: 4px solid #c9a800; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+  /* Voci espandibili */
+  .fixes { display: grid; gap: .75rem; margin-top: 1.5rem; }
+  .fix { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .fix[open] { box-shadow: var(--shadow); }
+  .fix summary {
+    display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; align-items: center; cursor: pointer; list-style: none;
+    padding: 1rem 1.1rem; min-height: 56px;
+  }
+  .fix summary::-webkit-details-marker { display: none; }
+  .fix-t { font-weight: 700; display: flex; gap: .55rem; align-items: flex-start; }
+  .fix-t :global(svg) { flex: none; color: var(--teal-ink); margin-top: .15rem; }
+  .fix-where { grid-row: 2; font-size: .88rem; color: var(--ink-2); padding-left: 1.85rem; }
+  .fix summary :global(.chev) { grid-row: 1 / span 2; grid-column: 2; color: var(--ink-2); transition: transform .2s; }
+  .fix[open] summary :global(.chev) { transform: rotate(180deg); }
+  .fix-body { max-height: 28rem; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); padding: 1rem 1.1rem 1.25rem; }
+  .fix-body > p { max-width: 70ch; }
+  .typo { padding: .9rem 0; border-bottom: 1px dashed var(--line); }
+  .typo:first-child { padding-top: 0; }
+  .typo:last-child { border-bottom: 0; padding-bottom: 0; }
+  .typo p { margin: 0 0 .35rem; }
+  .where { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--coral-ink); }
+  .was, .now { font-size: .98rem; }
+  .was { color: var(--ink-2); }
+  .note { font-size: .9rem; color: var(--ink-2); font-style: italic; }
+  .fix-body :global(del) { background: #f8d7d0; color: #8a2a17; text-decoration: line-through; text-decoration-thickness: 2px; padding: 0 .15em; border-radius: 3px; }
+  .fix-body :global(ins) { background: #d3ebe0; color: #1e5a3e; text-decoration: none; font-weight: 700; padding: 0 .15em; border-radius: 3px; }
+  .vids { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .95rem; }
+  .num { flex: none; display: inline-grid; place-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: .85rem; }
+
+  .list { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .q li { display: grid; gap: .15rem; align-content: start; padding: .9rem 1rem; background: #fff8dc; border-left: 4px solid #c9a800; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .q span { color: var(--ink-2); font-size: .97rem; }
-  .card :global(svg) { color: var(--teal-ink); margin-bottom: .75rem; }
+
+  .hosts { display: grid; gap: 1rem; margin-top: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .host { background: var(--paper); border-radius: var(--radius-sm); padding: 1.1rem 1.2rem; }
+  .host h3 { font-size: 1.15rem; margin-bottom: .2rem; }
+  .host p { margin: 0; font-size: .95rem; }
+  .cost { font-weight: 700; color: var(--teal-ink); margin-bottom: .4rem !important; }
+  .domain, .auto { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.5rem; }
+  .domain :global(svg), .auto :global(svg) { flex: none; color: var(--teal-ink); }
+  .domain p, .auto p { margin: 0; }
+
+  .astro { display: grid; gap: 1.5rem; margin-top: 1rem; }
+  @media (min-width: 900px) { .astro { grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start; } }
+  .files dl { margin: 0; display: grid; gap: .55rem; }
+  .files dt { margin: 0; }
+  .files dd { margin: 0 0 .25rem; color: var(--ink-2); font-size: .93rem; }
+  code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: .86em; background: var(--cream-2); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: #1f2223; color: #f6f1e7; padding: .8rem 1rem; border-radius: 8px; overflow-x: auto; margin: .5rem 0; font-size: .9rem; line-height: 1.5; }
+  pre code { background: none; padding: 0; color: inherit; overflow-wrap: normal; }
+  .ways-h { margin-top: 2.5rem; }
+  .steps { padding-left: 1.3rem; display: grid; gap: .55rem; margin: .5rem 0 1rem; max-width: 72ch; }
+  .steps li { padding-left: .2rem; }
+
   .next { padding-left: 1.25rem; display: grid; gap: .75rem; }
+  .end { margin-top: 2rem; }
 </style>

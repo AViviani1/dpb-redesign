@@ -17,6 +17,9 @@
   --coral-ink: #b8432d;
   --coral-soft: #f8ddd5;
   --line: #e2d8c6;
+  --footer-bg: #2a2d2e;
+  --gold-soft: #f1e6c8;
+  --gold-ink: #7a5a12;
 
   --font-head: 'Fraunces Variable', Georgia, serif;
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -83,7 +86,7 @@ p { margin: 0 0 1em; }
 }
 @media (hover: hover) { .btn:hover { transform: translateY(-1px); } }
 .btn--primary { background: var(--ink); color: var(--cream); }
-.btn--primary:hover { background: var(--teal-ink); color: #fff; }
+.btn--primary:hover { background: var(--teal-ink); color: var(--cream); }
 .btn--coral { background: var(--coral); color: #fff; }
 .btn--coral:hover { background: var(--coral-ink); color: #fff; }
 .btn--ghost { border-color: var(--ink); color: var(--ink); background: transparent; }
@@ -126,7 +129,7 @@ p { margin: 0 0 1em; }
 .page-head h1 { max-width: 20ch; }
 
 .jump {
-  position: sticky; top: var(--header-h); z-index: 20; background: rgb(246 241 231 / .92); backdrop-filter: blur(8px);
+  position: sticky; top: var(--header-h); z-index: 20; background: color-mix(in srgb, var(--cream) 92%, transparent); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
 .jump ul { display: flex; gap: .5rem; overflow-x: auto; list-style: none; margin: 0; padding: .65rem 0; scrollbar-width: none; }
