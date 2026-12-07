@@ -113,11 +113,11 @@ const verify: { title: string; where: string; problem: string; old: [string, str
 ];
 
 const hosts = [
-  { name: 'GitHub Pages', cost: 'Gratis', note: 'È dove gira questa anteprima. Il sito si ripubblica da solo a ogni modifica dei file.', url: 'https://pages.github.com/' },
-  { name: 'Netlify', cost: 'Gratis (piano base)', note: 'Si collega al repository in pochi clic; offre anche la ricezione dei moduli, utile per “Partecipa a uno studio”.', url: 'https://www.netlify.com/' },
-  { name: 'Cloudflare Pages', cost: 'Gratis', note: 'Come Netlify, con una rete veloce in tutta Europa e nessun limite pratico di visite per un sito di laboratorio.', url: 'https://pages.cloudflare.com/' },
-  { name: 'Server dell’Università o del Mondino', cost: 'Gratis, se l’ufficio IT lo concede', note: 'Basta copiare la cartella del sito sul server: non servono database né PHP.' },
-  { name: 'Hosting tradizionale (es. Aruba)', cost: 'Pochi euro l’anno', note: 'Si carica la cartella del sito via FTP, come un normale insieme di file.' },
+  { name: 'GitHub Pages', cost: 'Gratis', note: 'È dove gira questa anteprima.', url: 'https://pages.github.com/', auto: 'Già pronte: è il file di automazione usato oggi, non serve altro.' },
+  { name: 'Netlify', cost: 'Gratis (piano base)', note: 'Si collega al repository in pochi clic; offre anche la ricezione dei moduli, utile per “Partecipa a uno studio”.', url: 'https://www.netlify.com/', auto: 'A ogni modifica: integrato in Netlify, nessun file da scrivere. Settimanale: Netlify fornisce un “build hook” (un indirizzo che fa ripartire il sito) da richiamare ogni lunedì, con un piccolo file su GitHub Actions o con un servizio gratuito come cron-job.org.' },
+  { name: 'Cloudflare Pages', cost: 'Gratis', note: 'Come Netlify, con una rete veloce in tutta Europa e nessun limite pratico di visite per un sito di laboratorio.', url: 'https://pages.cloudflare.com/', auto: 'Come Netlify: a ogni modifica è integrato; per il controllo settimanale si richiama il suo “deploy hook”.' },
+  { name: 'Server dell’Università o del Mondino', cost: 'Gratis, se l’ufficio IT lo concede', note: 'Basta copiare la cartella del sito sul server: non servono database né PHP.', auto: 'Si tiene il file di automazione su GitHub e si cambia solo l’ultimo passo: invece di pubblicare su GitHub Pages, copia i file sul server via SFTP.' },
+  { name: 'Hosting tradizionale (es. Aruba)', cost: 'Pochi euro l’anno', note: 'Si carica la cartella del sito via FTP, come un normale insieme di file.', auto: 'Come per il server universitario: stesso file su GitHub, ultimo passo che carica i file via FTP.' },
 ];
 
 const files = [
@@ -327,7 +327,17 @@ const sections = [
           <div class="card"><Icon name="users" size={26} /><h3>Numeri della home</h3><p class="muted">Progetti in corso, pubblicazioni, persone e alumni sono contati dai contenuti stessi: se si aggiunge una persona o un progetto, il numero si aggiorna insieme alla modifica.</p></div>
           <div class="card"><Icon name="arrow-right" size={26} /><h3>Collegamenti tra pagine</h3><p class="muted">I progetti guidati da ogni ricercatore e le sue pubblicazioni compaiono da soli nella sua scheda.</p></div>
         </div>
-        <p class="muted after-autos">Restano da aggiornare a mano solo le informazioni che il sito non può conoscere: nuove persone, nuovi progetti, news. Frequenza e orario del controllo settimanale si possono cambiare, e lo stesso meccanismo funziona anche su Netlify, Cloudflare o un hosting tradizionale.</p>
+        <p class="muted after-autos">Restano da aggiornare a mano solo le informazioni che il sito non può conoscere: nuove persone, nuovi progetti, news. Frequenza e orario del controllo settimanale si possono cambiare.</p>
+        <div class="card indep">
+          <h3>Le automazioni dipendono da GitHub?</h3>
+          <p>No, cambia solo <em>chi le avvia</em>. Il lavoro vero e proprio sono due comandi del sito, uguali ovunque: <code>npm run fetch:pubs</code> (scarica le pubblicazioni) e <code>npm run build</code> (ricostruisce le pagine). Qualcuno deve lanciarli a ogni modifica e una volta a settimana:</p>
+          <ul>
+            <li><strong>Oggi</strong> li lancia GitHub Actions, il servizio gratuito di GitHub, seguendo un file di istruzioni nel repository (<code>.github/workflows/deploy.yml</code>).</li>
+            <li><strong>Con un altro hosting</strong> si adatta quel file oppure si usano gli strumenti dell’hosting: per ogni opzione è indicato più sotto, in <a href="#hosting">Libertà di hosting</a>. In genere si tratta di cambiare poche righe, una volta sola.</li>
+            <li><strong>Anche senza GitHub</strong> (per esempio con il codice su GitLab o direttamente su un server) esistono strumenti equivalenti per avviare i due comandi in automatico.</li>
+            <li><strong>Senza nessuna automazione</strong> il sito funziona comunque: semplicemente le nuove pubblicazioni compaiono solo alla successiva ricostruzione fatta a mano.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -437,6 +447,7 @@ git push`}</code></pre>
                 <li>Impostare il comando di build <code>npm run build</code> e la cartella <code>dist</code>.</li>
                 <li>Aggiungere la variabile <code>SITE_URL</code> con valore <code>https://www.devpsychobiology.com</code>.</li>
                 <li>Collegare il dominio devpsychobiology.com dalle impostazioni <em>Domains</em>: il servizio indica i valori DNS da inserire.</li>
+                <li>Per il controllo settimanale delle pubblicazioni, creare un <em>build hook</em> (Netlify) o <em>deploy hook</em> (Cloudflare) e farlo richiamare ogni lunedì, come spiegato in <a href="#automazioni">Automazioni del sito</a>.</li>
               </ol>
               <p class="muted">Da quel momento ogni modifica salvata (dal pannello, da GitHub o dal computer) viene pubblicata in automatico.</p>
             </div>
@@ -455,6 +466,7 @@ git push`}</code></pre>
               <h3>{h.url ? <a href={h.url} rel="noopener" target="_blank">{h.name}</a> : h.name}</h3>
               <p class="cost">{h.cost}</p>
               <p class="muted">{h.note}</p>
+              <p class="host-auto"><strong>Automazioni:</strong> {h.auto}</p>
             </div>
           ))}
         </div>
@@ -549,6 +561,10 @@ git push`}</code></pre>
   .trigger { border-left: 4px solid var(--teal); background: var(--teal-soft); padding: .9rem 1.1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .trigger p { margin: 0; }
   .t-when { font-weight: 700; color: var(--teal-ink); margin-bottom: .25rem !important; }
+  .indep { margin-top: 1.5rem; }
+  .indep p, .indep li { font-size: .97rem; }
+  .indep ul { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .45rem; }
+  .host-auto { margin-top: .6rem !important; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .9rem !important; color: var(--ink-2); }
   .after-autos { margin-top: 1.25rem; max-width: 70ch; }
   .q li { display: grid; gap: .15rem; align-content: start; padding: .9rem 1rem; background: #fff8dc; border-left: 4px solid #c9a800; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .q span { color: var(--ink-2); font-size: .97rem; }
