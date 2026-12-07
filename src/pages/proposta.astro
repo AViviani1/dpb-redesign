@@ -310,14 +310,24 @@ const sections = [
     <section class="section" id="automazioni">
       <div class="wrap">
         <h2>Automazioni del sito</h2>
-        <p class="intro">Il sito è pensato per richiedere poca manutenzione. <strong>Ogni lunedì alle 6 del mattino</strong> (ora italiana; può slittare di qualche minuto) si ricostruisce da solo, senza che nessuno debba fare nulla, e ricalcola tutto ciò che cambia nel tempo. Si ricostruisce anche ogni volta che qualcuno modifica un contenuto.</p>
+        <p class="intro">Il sito è pensato per richiedere poca manutenzione. Le pagine si ricostruiscono da sole in due momenti:</p>
+        <div class="triggers">
+          <div class="trigger">
+            <p class="t-when">A ogni modifica</p>
+            <p>Appena qualcuno salva un cambiamento (dal pannello di gestione, da GitHub o dal computer) il sito si ricostruisce e in un paio di minuti è online, con numeri e collegamenti già ricalcolati.</p>
+          </div>
+          <div class="trigger">
+            <p class="t-when">Una volta a settimana</p>
+            <p>Ogni lunedì mattina (verso le 6, le 7 con l’ora legale) anche se nessuno ha toccato nulla, per le sole cose che cambiano da sé: nuove pubblicazioni e passare del tempo.</p>
+          </div>
+        </div>
         <div class="autos">
-          <div class="card"><Icon name="doc" size={26} /><h3>Pubblicazioni</h3><p class="muted">Scaricate da <a href="https://openalex.org" rel="noopener" target="_blank">OpenAlex</a>, la banca dati aperta della ricerca, a partire dagli ORCID dei ricercatori. Un nuovo articolo compare entro una settimana, anche nella scheda personale di ogni autore.</p></div>
-          <div class="card"><Icon name="clock" size={26} /><h3>Stato dei progetti</h3><p class="muted">Un progetto è “in corso” fino al suo anno di fine, poi passa da solo tra i “conclusi”. Per aggiungerne uno bastano titolo, anni, responsabile e testi.</p></div>
-          <div class="card"><Icon name="users" size={26} /><h3>Numeri della home</h3><p class="muted">Progetti in corso, pubblicazioni, persone e alumni sono contati dai contenuti stessi: se si aggiunge una persona o un progetto, il numero cambia di conseguenza.</p></div>
+          <div class="card"><Icon name="doc" size={26} /><h3>Pubblicazioni</h3><p class="muted">Scaricate da <a href="https://openalex.org" rel="noopener" target="_blank">OpenAlex</a>, la banca dati aperta della ricerca, a partire dagli ORCID dei ricercatori. Un nuovo articolo compare entro una settimana (controllo settimanale), anche nella scheda personale di ogni autore.</p></div>
+          <div class="card"><Icon name="clock" size={26} /><h3>Stato dei progetti</h3><p class="muted">Un progetto è “in corso” fino al suo anno di fine; a gennaio dell’anno dopo passa da solo tra i “conclusi” (controllo settimanale).</p></div>
+          <div class="card"><Icon name="users" size={26} /><h3>Numeri della home</h3><p class="muted">Progetti in corso, pubblicazioni, persone e alumni sono contati dai contenuti stessi: se si aggiunge una persona o un progetto, il numero si aggiorna insieme alla modifica.</p></div>
           <div class="card"><Icon name="arrow-right" size={26} /><h3>Collegamenti tra pagine</h3><p class="muted">I progetti guidati da ogni ricercatore e le sue pubblicazioni compaiono da soli nella sua scheda.</p></div>
         </div>
-        <p class="muted after-autos">Restano da aggiornare a mano solo le informazioni che il sito non può conoscere: nuove persone, nuovi progetti, news. L’orario e la frequenza si possono cambiare, e lo stesso meccanismo funziona anche su Netlify o Cloudflare.</p>
+        <p class="muted after-autos">Restano da aggiornare a mano solo le informazioni che il sito non può conoscere: nuove persone, nuovi progetti, news. Frequenza e orario del controllo settimanale si possono cambiare, e lo stesso meccanismo funziona anche su Netlify, Cloudflare o un hosting tradizionale.</p>
       </div>
     </section>
 
@@ -535,6 +545,10 @@ git push`}</code></pre>
   .autos :global(svg) { color: var(--teal-ink); margin-bottom: .5rem; }
   .autos h3 { font-size: 1.15rem; }
   .autos p { margin: 0; font-size: .95rem; }
+  .triggers { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .trigger { border-left: 4px solid var(--teal); background: var(--teal-soft); padding: .9rem 1.1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .trigger p { margin: 0; }
+  .t-when { font-weight: 700; color: var(--teal-ink); margin-bottom: .25rem !important; }
   .after-autos { margin-top: 1.25rem; max-width: 70ch; }
   .q li { display: grid; gap: .15rem; align-content: start; padding: .9rem 1rem; background: #fff8dc; border-left: 4px solid #c9a800; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .q span { color: var(--ink-2); font-size: .97rem; }

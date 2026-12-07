@@ -1,5 +1,6 @@
 # Pubblica l'anteprima su GitHub Pages.
-# Parte a ogni push su main, ogni lunedì (per aggiornare le pubblicazioni) o a mano da "Actions".
+# Parte a ogni push su main (modifiche ai contenuti), ogni lunedì alle 05:00 UTC
+# (nuove pubblicazioni, cambio d'anno) o a mano dalla scheda "Actions".
 name: Deploy preview
 
 on:
