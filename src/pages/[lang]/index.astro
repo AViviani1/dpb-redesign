@@ -4,9 +4,9 @@ import Icon from '../../components/Icon.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import PubItem from '../../components/PubItem.astro';
 import SectionHead from '../../components/SectionHead.astro';
-import { type Lang, langPaths, href, asset, l, t, fmtCompact } from '../../lib/i18n';
-import { areas, projects } from '../../data/projects';
-import { staff, students } from '../../data/people';
+import { type Lang, langPaths, href, asset, l, t } from '../../lib/i18n';
+import { projects, isActive } from '../../data/projects';
+import { staff, students, alumni } from '../../data/people';
 import { news, sdgs } from '../../data/content';
 import { works } from '../../lib/pubs';
 
@@ -14,9 +14,10 @@ export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const it = lang === 'it';
 
-const active = projects.filter((p) => p.end >= 2026);
-const funding = active.reduce((s, p) => s + (p.budget ?? 0), 0);
-const pubsSince2020 = works.filter((w) => w.year >= 2020).length;
+// Tutti i numeri sono calcolati dai contenuti a ogni ricostruzione del sito (almeno una volta a settimana):
+// nessuno va aggiornato a mano.
+const active = projects.filter(isActive);
+const alumniRounded = Math.floor(alumni.length / 10) * 10;
 const latest = works.slice(0, 5);
 const fmtDate = (d: string) => {
   const [y, m] = d.split('-').map(Number);
@@ -33,26 +34,34 @@ const fmtDate = (d: string) => {
 >
   <!-- HERO -->
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <p class="eyebrow">{it ? 'Fondazione IRCCS Mondino · Università di Pavia' : 'IRCCS Mondino Foundation · University of Pavia'}</p>
-        <h1>Developmental <em>Psychobiology</em> Lab</h1>
-        <p class="lead">
-          {it
-            ? 'Studiamo come ciò che accade tra noi – le relazioni umane – plasma ciò che accade dentro di noi: le connessioni neurobiologiche alla base dello sviluppo, del comportamento e della salute.'
-            : 'We study how what happens between us – human relationships – shapes what happens inside us: the neurobiological connections that underlie development, behavior and health.'}
-        </p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href={href(lang, 'research/')}>{it ? 'La nostra ricerca' : 'Our research'} <Icon name="arrow-right" size={18} /></a>
-          <a class="btn btn--ghost" href={href(lang, 'participate/')}>{t(lang, 'participate')}</a>
+    <div class="wrap">
+      <div class="masthead">
+        <img class="logo" src={asset('img/brand/logo-t.webp')} alt="dpb lab – IRCCS Mondino Foundation &amp; University of Pavia" width="480" height="451" fetchpriority="high" />
+        <div>
+          <h1>Developmental <em>Psychobiology</em> Lab</h1>
+          <p class="inst">{it ? 'Fondazione IRCCS Mondino e Università di Pavia' : 'IRCCS Mondino Foundation & University of Pavia'}</p>
+          <p class="motto">{it ? 'Esploratori dello spazio tra noi' : 'Explorers of the space between'}</p>
+          <p class="director">
+            <img src={asset('img/people/livio-provenzi.webp')} alt="" width="40" height="40" />
+            <span>{it ? 'Direttore del lab' : 'Lab director'} <a href={href(lang, 'people/livio-provenzi/')}>Prof. Livio Provenzi</a></span>
+          </p>
         </div>
-        <p class="director">
-          <img src={asset('img/people/livio-provenzi.webp')} alt="" width="44" height="44" />
-          <span>{it ? 'Direttore del lab' : 'Lab director'} <a href={href(lang, 'people/livio-provenzi/')}>Prof. Livio Provenzi</a></span>
-        </p>
       </div>
-      <div class="hero-art">
-        <img src={asset('img/brand/hero.webp')} alt={it ? 'Illustrazione: un genitore e un bambino si guardano, tra neuroni e filamenti di DNA' : 'Illustration: a parent and an infant look at each other, surrounded by neurons and DNA strands'} width="900" height="470" fetchpriority="high" />
+      <div class="hero-grid">
+        <div class="hero-text">
+          <p class="lead">
+            {it
+              ? 'Studiamo come ciò che accade tra noi – le relazioni umane – plasma ciò che accade dentro di noi: le connessioni neurobiologiche alla base dello sviluppo, del comportamento e della salute.'
+              : 'We study how what happens between us – human relationships – shapes what happens inside us: the neurobiological connections that underlie development, behavior and health.'}
+          </p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href={href(lang, 'research/')}>{it ? 'La nostra ricerca' : 'Our research'} <Icon name="arrow-right" size={18} /></a>
+            <a class="btn btn--ghost" href={href(lang, 'participate/')}>{t(lang, 'participate')}</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src={asset('img/brand/hero.webp')} alt={it ? 'Illustrazione: un genitore e un bambino si guardano, tra neuroni e filamenti di DNA' : 'Illustration: a parent and an infant look at each other, surrounded by neurons and DNA strands'} width="900" height="470" loading="lazy" />
+        </div>
       </div>
     </div>
   </section>
@@ -61,10 +70,10 @@ const fmtDate = (d: string) => {
   <section class="stats-wrap">
     <div class="wrap">
       <dl class="stats">
-        <div><dt>{it ? 'progetti in corso' : 'active projects'}</dt><dd>{active.length}</dd></div>
-        <div><dt>{it ? 'di finanziamenti attivi' : 'in active funding'}</dt><dd>{fmtCompact(funding, lang)}</dd></div>
-        <div><dt>{it ? 'pubblicazioni dal 2020' : 'publications since 2020'}</dt><dd>{pubsSince2020}</dd></div>
+        <div><dt>{it ? 'progetti in corso' : 'ongoing projects'}</dt><dd>{active.length}</dd></div>
+        <div><dt>{it ? 'pubblicazioni' : 'publications'}</dt><dd>{works.length}</dd></div>
         <div><dt>{it ? 'ricercatori e studenti' : 'researchers & students'}</dt><dd>{staff.length + students.length}</dd></div>
+        <div><dt>alumni</dt><dd>{alumni.length}</dd></div>
       </dl>
     </div>
   </section>
@@ -91,23 +100,6 @@ const fmtDate = (d: string) => {
           <span class="big">1000</span>
           <span>{it ? 'giorni: dal concepimento ai due anni, il periodo in cui le relazioni lasciano le impronte più profonde.' : 'days: from conception to age two, the window in which relationships leave the deepest footprints.'}</span>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- AREE -->
-  <section class="section section--paper">
-    <div class="wrap">
-      <SectionHead eyebrow={it ? 'Aree di ricerca' : 'Research areas'} title={it ? 'Tre strade, una domanda' : 'Three paths, one question'} text={it ? 'Come si costruiscono, nello spazio apparentemente vuoto tra le persone, i significati psicobiologici che ci rendono chi siamo?' : 'How are the psychobiological meanings that make us who we are built in the apparently empty space between people?'} />
-      <div class="grid grid--3">
-        {areas.map((a, i) => (
-          <a class="card card--link area" href={`${href(lang, 'research/')}?area=${a.id}`}>
-            <span class={`area-icon a${i}`}><Icon name={a.icon} size={28} /></span>
-            <h3>{l(lang, a.title)}</h3>
-            <p class="muted">{l(lang, a.text)}</p>
-            <span class="count">{projects.filter((p) => p.area === a.id).length} {it ? 'progetti' : 'projects'} <Icon name="arrow-right" size={16} /></span>
-          </a>
-        ))}
       </div>
     </div>
   </section>
@@ -170,7 +162,7 @@ const fmtDate = (d: string) => {
       <div class="cta cta--teal">
         <Icon name="graduation" size={36} />
         <h2>{it ? 'Vuoi fare ricerca con noi?' : 'Want to do research with us?'}</h2>
-        <p>{it ? 'Tesi magistrali, tirocini, dottorato e periodi di visiting: più di 50 studenti da tutto il mondo sono passati dal lab.' : 'Master’s theses, internships, PhD positions and visiting periods: more than 50 students from all over the world have trained in the lab.'}</p>
+        <p>{it ? `Tesi magistrali, tirocini, dottorato e periodi di visiting: più di ${alumniRounded} studenti da tutto il mondo sono passati dal lab.` : `Master’s theses, internships, PhD positions and visiting periods: more than ${alumniRounded} students from all over the world have trained in the lab.`}</p>
         <a class="btn btn--primary" href={href(lang, 'join/')}>{it ? 'Unisciti a noi' : 'Join us'}</a>
       </div>
     </div>
@@ -195,14 +187,30 @@ const fmtDate = (d: string) => {
 </Base>
 
 <style>
-  .hero { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3rem); overflow: hidden; }
-  .hero-grid { display: grid; gap: 2rem; align-items: center; }
-  .hero h1 { max-width: 14ch; }
+  .hero { padding-block: clamp(1.75rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3rem); overflow: hidden; }
+  /* Come nel sito originale: logo completo a sinistra, nome del lab a destra */
+  .masthead { display: grid; grid-template-columns: clamp(96px, 26vw, 220px) 1fr; gap: clamp(1rem, 4vw, 2.75rem); align-items: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); }
+  .masthead .logo { width: 100%; height: auto; }
+  :global(html[data-theme="scuro"]) .masthead .logo { background: #f6f1e7; border-radius: 18px; padding: 8%; }
+  .masthead h1 { font-size: clamp(1.7rem, 6.2vw, 3.8rem); margin-bottom: .3em; }
   .hero h1 em { font-style: italic; color: var(--teal-ink); font-weight: 500; }
-  .hero .lead { margin-bottom: 1.75rem; }
-  .director { display: flex; align-items: center; gap: .75rem; margin-top: 1.75rem; font-size: .95rem; color: var(--ink-2); }
-  .director img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--paper); box-shadow: 0 0 0 2px var(--teal-soft); }
+  .inst { font-weight: 700; color: var(--ink); margin: 0 0 .15rem; font-size: clamp(.92rem, 2.2vw, 1.15rem); }
+  .motto { margin: 0; color: var(--coral-ink); font-size: clamp(.8rem, 1.8vw, .95rem); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+  .director { display: flex; align-items: center; gap: .65rem; margin: 1rem 0 0; font-size: .95rem; color: var(--ink-2); }
+  .director img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--paper); box-shadow: 0 0 0 2px var(--teal-soft); flex: none; }
   .director a { font-weight: 700; }
+  @media (max-width: 560px) {
+    .director { grid-column: 1 / -1; }
+    .masthead > div { display: contents; }
+    .masthead { grid-template-columns: 96px 1fr; grid-template-areas: 'logo title' 'logo inst' 'logo motto' 'dir dir'; row-gap: .1rem; }
+    .masthead .logo { grid-area: logo; align-self: center; }
+    .masthead h1 { grid-area: title; align-self: end; }
+    .inst { grid-area: inst; }
+    .motto { grid-area: motto; align-self: start; }
+    .director { grid-area: dir; margin-top: 1rem; }
+  }
+  .hero-grid { display: grid; gap: 2rem; align-items: center; }
+  .hero .lead { margin-bottom: 1.75rem; }
   .hero-art img { width: 100%; border-radius: 28px; box-shadow: var(--shadow); }
   @media (min-width: 960px) {
     .hero-grid { grid-template-columns: 1fr 1.1fr; gap: 3.5rem; }
@@ -221,12 +229,6 @@ const fmtDate = (d: string) => {
   .callout { display: flex; gap: 1rem; align-items: center; background: var(--coral-soft); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-top: 1.5rem; }
   .callout .big { font-family: var(--font-head); font-size: 2.6rem; font-weight: 700; color: var(--coral-ink); line-height: 1; }
 
-  .area { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
-  .area-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-content: center; margin-bottom: 1rem; }
-  .a0 { background: var(--coral-soft); color: var(--coral-ink); }
-  .a1 { background: var(--teal-soft); color: var(--teal-ink); }
-  .a2 { background: var(--gold-soft); color: var(--gold-ink); }
-  .area .count { margin-top: auto; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; color: var(--teal-ink); }
 
   .section-head .all { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; }
 

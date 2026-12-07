@@ -44,7 +44,6 @@ export const ui = {
   synopsis: { en: 'Synopsis', it: 'Sintesi' },
   budget: { en: 'Budget', it: 'Budget' },
   funding: { en: 'Funding', it: 'Finanziamento' },
-  area: { en: 'Research area', it: 'Area di ricerca' },
   period: { en: 'Period', it: 'Periodo' },
   na: { en: 'n.a.', it: 'n.d.' },
   all: { en: 'All', it: 'Tutti' },

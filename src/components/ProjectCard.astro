@@ -1,6 +1,6 @@
 ---
 import type { Project } from '../data/projects';
-import { areas } from '../data/projects';
+import { isActive } from '../data/projects';
 import { staff } from '../data/people';
 import { type Lang, href, asset, l, t } from '../lib/i18n';
 import Icon from './Icon.astro';
@@ -8,17 +8,16 @@ import Icon from './Icon.astro';
 interface Props { lang: Lang; p: Project }
 const { lang, p } = Astro.props;
 const lead = staff.find((s) => s.slug === p.lead);
-const area = areas.find((a) => a.id === p.area)!;
-const done = p.end < 2026;
+const done = !isActive(p);
 ---
-<article class="card card--link project" data-area={p.area} data-status={done ? 'done' : 'active'}>
+<article class="card card--link project" data-status={done ? 'done' : 'active'}>
   <div class="top">
     <span class={`tag ${done ? 'tag--done' : 'tag--active'}`}>{done ? t(lang, 'completed') : t(lang, 'active')}</span>
     <span class="years">{p.start}–{p.end}</span>
   </div>
   <h3><a class="stretched" href={href(lang, `research/${p.slug}/`)}>{p.acronym}</a></h3>
   <p class="title">{p.title}</p>
-  <p class="area"><Icon name={area.icon} size={18} /> {l(lang, area.title)}</p>
+  {p.funding && <p class="area"><Icon name="coins" size={18} /> {p.funding}</p>}
   {lead && <p class="lead-by"><img src={asset(`img/${lead.photo}`)} alt="" width="28" height="28" loading="lazy" /> {t(lang, 'ledBy')} {lead.name}</p>}
   <span class="go" aria-hidden="true"><Icon name="arrow-right" size={20} /></span>
 </article>

@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import ProjectCard from '../../../components/ProjectCard.astro';
 import { type Lang, langs, href, asset, l, t, fmtMoney } from '../../../lib/i18n';
-import { areas, projects } from '../../../data/projects';
+import { projects, isActive } from '../../../data/projects';
 import { staff } from '../../../data/people';
 
 export function getStaticPaths() {
@@ -13,9 +13,9 @@ const lang = Astro.params.lang as Lang;
 const it = lang === 'it';
 const p = projects.find((x) => x.slug === Astro.params.slug)!;
 const lead = staff.find((s) => s.slug === p.lead)!;
-const area = areas.find((a) => a.id === p.area)!;
-const done = p.end < 2026;
-const related = projects.filter((x) => x.area === p.area && x.slug !== p.slug).slice(0, 3);
+const done = !isActive(p);
+// Altri progetti: prima quelli dello stesso responsabile, poi gli altri in corso (nessuna categoria da mantenere)
+const related = [...projects.filter((x) => x.slug !== p.slug && x.lead === p.lead), ...projects.filter((x) => x.slug !== p.slug && x.lead !== p.lead && isActive(x))].slice(0, 3);
 ---
 <Base lang={lang} path={`research/${p.slug}/`} title={`${p.acronym} – ${p.title}`} description={l(lang, p.question).slice(0, 155)}>
   <article>
@@ -56,7 +56,6 @@ const related = projects.filter((x) => x.area === p.area && x.slug !== p.slug).s
             </dd>
           </div>
           <div><dt>{t(lang, 'period')}</dt><dd>{p.start} – {p.end}</dd></div>
-          <div><dt>{t(lang, 'area')}</dt><dd><a href={`${href(lang, 'research/')}?area=${area.id}`}>{l(lang, area.title)}</a></dd></div>
           <div><dt>{t(lang, 'budget')}</dt><dd class="money">{p.budget ? fmtMoney(p.budget, lang) : t(lang, 'na')}</dd></div>
           {p.funding && <div><dt>{t(lang, 'funding')}</dt><dd>{p.funding}</dd></div>}
         </dl>
@@ -68,7 +67,7 @@ const related = projects.filter((x) => x.area === p.area && x.slug !== p.slug).s
   {related.length > 0 && (
     <section class="section section--paper">
       <div class="wrap">
-        <h2>{it ? 'Altri progetti nella stessa area' : 'More projects in this area'}</h2>
+        <h2>{it ? 'Altri progetti' : 'More projects'}</h2>
         <div class="grid grid--3">{related.map((r) => <ProjectCard lang={lang} p={r} />)}</div>
       </div>
     </section>

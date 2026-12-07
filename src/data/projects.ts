@@ -1,40 +1,5 @@
 import type { L } from '../lib/i18n';
 
-export type AreaId = 'stress' | 'together' | 'translation';
-
-export const areas: { id: AreaId; title: L; short: L; text: L; icon: string }[] = [
-  {
-    id: 'stress',
-    icon: 'dna',
-    short: { en: 'Stress & care', it: 'Stress e cure' },
-    title: { en: 'Psychobiology of stress and care exposures', it: 'Psicobiologia dello stress e delle esposizioni di cura' },
-    text: {
-      en: 'How early adversity, environmental exposures and caregiving leave biological footprints – from epigenetics to stress physiology.',
-      it: 'Come le avversità precoci, l’ambiente e le cure lasciano impronte biologiche: dall’epigenetica alla fisiologia dello stress.',
-    },
-  },
-  {
-    id: 'together',
-    icon: 'brain',
-    short: { en: 'Togetherness', it: 'Stare insieme' },
-    title: { en: 'Social and behavioral neuroscience of togetherness', it: 'Neuroscienze sociali e comportamentali dello stare insieme' },
-    text: {
-      en: 'How parents and infants tune in to each other – brain-to-brain synchrony, co-regulation and shared meaning-making.',
-      it: 'Come genitori e bambini si sintonizzano: sincronia cervello-cervello, co-regolazione e costruzione condivisa di significati.',
-    },
-  },
-  {
-    id: 'translation',
-    icon: 'hands',
-    short: { en: 'Parenting support', it: 'Sostegno ai genitori' },
-    title: { en: 'Nurturing translations into parenting support', it: 'Tradurre la ricerca in sostegno alla genitorialità' },
-    text: {
-      en: 'Turning evidence into concrete tools for families: apps, telecare, video-feedback and continuity of care after the NICU.',
-      it: 'Trasformare le evidenze in strumenti concreti per le famiglie: app, telemedicina, video-feedback e continuità di cura dopo la TIN.',
-    },
-  },
-];
-
 export interface Project {
   slug: string;
   acronym: string;
@@ -42,7 +7,6 @@ export interface Project {
   start: number;
   end: number;
   lead: string; // slug dello staff
-  area: AreaId;
   question: L;
   synopsis: L;
   budget?: number;
@@ -53,7 +17,7 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    slug: 'universe', acronym: 'UNIVERSE', start: 2026, end: 2031, lead: 'sarah-nazzari', area: 'stress',
+    slug: 'universe', acronym: 'UNIVERSE', start: 2026, end: 2031, lead: 'sarah-nazzari',
     title: 'Understanding the Neurobiological Impact of Environmental Unpredictability on Early Stress and Emotion Regulation',
     question: {
       en: 'How do unpredictable environmental exposures – from the digitalization of the caregiving niche to polluted and green environments – affect the psychobiology and neurobehavioral development of infants in the first year of life?',
@@ -66,7 +30,7 @@ export const projects: Project[] = [
     budget: 1294500, funding: 'Fondo Italiano per la Scienza (FIS 3), 2025',
   },
   {
-    slug: 'beyond', acronym: 'BEYOND', start: 2026, end: 2029, lead: 'livio-provenzi', area: 'stress',
+    slug: 'beyond', acronym: 'BEYOND', start: 2026, end: 2029, lead: 'livio-provenzi',
     title: 'Biosocial Exposures in Youth: Omics of Neuropsychological Development',
     question: {
       en: 'How do prenatal and postnatal exposure to stress, pollution and environmental greenness affect long-term development at 6 years? Which epigenetic mechanisms are involved?',
@@ -79,7 +43,7 @@ export const projects: Project[] = [
     budget: 1000000, funding: 'FRRB Consolidator Grant 2025',
   },
   {
-    slug: 'piccoli', acronym: 'PICCOLI', start: 2026, end: 2029, lead: 'alessandra-provera', area: 'translation',
+    slug: 'piccoli', acronym: 'PICCOLI', start: 2026, end: 2029, lead: 'alessandra-provera',
     title: 'Parent-Infant Continuity of Care through On-Line Intervention',
     question: {
       en: 'How can we support continuity of family-centered care for parents of preterm infants after discharge from the Neonatal Intensive Care Unit (NICU)?',
@@ -92,7 +56,7 @@ export const projects: Project[] = [
     budget: 150000, funding: 'Ricerca Finalizzata Starting Grant 2024, Italian Ministry of Health',
   },
   {
-    slug: 'con-tatto', acronym: 'CON:TATTO', start: 2026, end: 2027, lead: 'livio-provenzi', area: 'translation',
+    slug: 'con-tatto', acronym: 'CON:TATTO', start: 2026, end: 2027, lead: 'livio-provenzi',
     title: "Exploring Needs of Preterm Infants' Parents after the NICU Discharge",
     question: {
       en: 'What are the priorities, needs, challenges and resources of families of preterm infants after they leave the NICU?',
@@ -105,7 +69,7 @@ export const projects: Project[] = [
     budget: 30000, funding: 'Liberal contribution by Chiesi Italia',
   },
   {
-    slug: 'mille', acronym: 'MILLE', start: 2025, end: 2026, lead: 'livio-provenzi', area: 'translation',
+    slug: 'mille', acronym: 'MILLE', start: 2025, end: 2026, lead: 'livio-provenzi',
     title: 'The Companion App for Parents, from Pregnancy to the First Thousand Days',
     question: {
       en: 'How can we translate our knowledge about development and early infant-parent interactions into a reliable companion app that supports parenting and nurtures the parentome?',
@@ -118,7 +82,7 @@ export const projects: Project[] = [
     budget: 60000, funding: 'Liberal contributions by Fondazione Banca del Monte di Lombardia and Welcomed',
   },
   {
-    slug: 'hippos', acronym: 'HIPPOS', start: 2025, end: 2026, lead: 'alessandra-raspanti', area: 'together',
+    slug: 'hippos', acronym: 'HIPPOS', start: 2025, end: 2026, lead: 'alessandra-raspanti',
     title: 'Hidden Insights into Pretend Play: an Observational Study',
     question: {
       en: 'How do caregivers contribute to the emergence of symbolic play through behavioral and autonomic co-regulation?',
@@ -130,7 +94,7 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'sea-urchin', acronym: 'SEA-URCHIN', start: 2025, end: 2026, lead: 'alessandra-provera', area: 'stress',
+    slug: 'sea-urchin', acronym: 'SEA-URCHIN', start: 2025, end: 2026, lead: 'alessandra-provera',
     title: 'Scanning the Environmental Acoustics to Unveil Roots of Communication in Human Interactions with Newborns',
     question: {
       en: 'What role do acoustic elements play in shaping infant relational meaning-making? How do acoustic inputs from the physical and social environment contribute to the emotional and cognitive development of infants with typical and less typical developmental conditions?',
@@ -142,7 +106,7 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'ariel', acronym: 'ARIEL', start: 2024, end: 2027, lead: 'sarah-nazzari', area: 'together',
+    slug: 'ariel', acronym: 'ARIEL', start: 2024, end: 2027, lead: 'sarah-nazzari',
     title: 'Autonomic Regulation through Interactions in Early Life',
     question: {
       en: 'How do infants and caregivers co-regulate their body temperature during face-to-face exchanges? How is this physiological co-regulation affected by technoference – the caregiver’s smartphone use during the interaction?',
@@ -154,7 +118,7 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: '2-brained', acronym: '2-BRAINED', start: 2023, end: 2027, lead: 'livio-provenzi', area: 'together',
+    slug: '2-brained', acronym: '2-BRAINED', start: 2023, end: 2027, lead: 'livio-provenzi',
     title: '2-Brain Regulation to Achieve Improved Neuroprotection during Early Development',
     question: {
       en: 'How do parents and infants synchronize their brains? What happens to brain-to-brain synchrony when developmental risk conditions (e.g. preterm birth) are present? Can an early parenting intervention protect synchrony in at-risk conditions?',
@@ -167,7 +131,7 @@ export const projects: Project[] = [
     budget: 450000, funding: 'Ricerca Finalizzata Giovani Ricercatori 2021, Italian Ministry of Health',
   },
   {
-    slug: 'sphere', acronym: 'SPHERE', start: 2021, end: 2025, lead: 'serena-grumi', area: 'translation',
+    slug: 'sphere', acronym: 'SPHERE', start: 2021, end: 2025, lead: 'serena-grumi',
     title: 'Supporting Parenting at Home: Empowering Rehabilitation Engagement',
     // Sul sito attuale il testo di SPHERE è una copia di 2-BRAINED: non lo riportiamo.
     question: {
@@ -182,5 +146,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const NOW_YEAR = 2026;
-export const isActive = (p: Project) => p.end >= NOW_YEAR && p.start <= NOW_YEAR + 1;
+/** Anno della build: il sito si ricostruisce ogni settimana, quindi lo stato "in corso / concluso" si aggiorna da solo. */
+export const NOW_YEAR = new Date().getFullYear();
+/** Un progetto è in corso finché non è passato il suo anno di fine. */
+export const isActive = (p: Project) => p.end >= NOW_YEAR;

@@ -15,7 +15,7 @@ const REPO = 'https://github.com/AViviani1/dpb-redesign';
 const compare: [string, string, string][] = [
   ['Smartphone', 'Il testo della home esce dallo schermo; intestazione affollata; caratteri piccoli e giustificati.', 'Progettato prima per il telefono: menu a tutto schermo, testo grande, pulsanti facili da toccare.'],
   ['Pubblicazioni', 'Pagina vuota che rimanda a Linktree.', `${works.length} pubblicazioni con ricerca e filtri, aggiornate da sole da OpenAlex.`],
-  ['Progetti', 'Un unico muro di testo, senza link condivisibili.', 'Filtri per area e stato, una pagina per ogni progetto con budget, finanziatore e responsabile.'],
+  ['Progetti', 'Un unico muro di testo, senza link condivisibili.', 'Una pagina per ogni progetto con budget, finanziatore e responsabile; “in corso” o “concluso” si aggiorna da solo in base agli anni.'],
   ['Persone', '~90 nomi in un’unica pagina.', 'Indice rapido, scheda per ogni membro dello staff con progetti e pubblicazioni collegate.'],
   ['Famiglie', 'Nessuna sezione.', 'Pagina “Partecipa a uno studio” con passaggi, domande frequenti e modulo di contatto.'],
   ['Studenti', 'Solo le testimonianze.', 'Pagina “Unisciti a noi”: tesi, tirocini, dottorato, visiting, storie e foto della vita nel lab.'],
@@ -70,7 +70,6 @@ const verify = [
   ['Testimonianza di Giorgia Anceresi', 'È identica parola per parola a quella di Luisa Vercellino: per ora non è pubblicata.'],
   ['Beatrice Riva', 'Compare sia nello staff sia tra gli alumni (e nelle testimonianze con un altro ruolo). L’abbiamo lasciata nello staff.'],
   ['Articolo del Corriere della Sera', 'Sul sito attuale manca il link.'],
-  ['Aree dei progetti', 'Abbiamo assegnato noi ogni progetto a una delle tre aree di ricerca: da confermare.'],
   ['Traduzioni', 'Testi dei progetti e ruoli tradotti in italiano da noi: da rileggere.'],
   ['Pagine demo', 'Contenuti di “Partecipa”, “Unisciti a noi”, news e biografie sono proposte da completare.'],
 ];
@@ -387,10 +386,17 @@ git push`}</code></pre>
         </div>
 
         <div class="card auto">
-          <Icon name="doc" size={28} />
+          <Icon name="clock" size={28} />
           <div>
-            <h3>Le pubblicazioni si aggiornano da sole</h3>
-            <p class="muted">Ogni lunedì il sito scarica le nuove pubblicazioni da <a href="https://openalex.org" rel="noopener" target="_blank">OpenAlex</a>, la banca dati aperta della ricerca, partendo dagli ORCID dei ricercatori. Non serve fare nulla: un nuovo articolo compare sul sito entro una settimana.</p>
+            <h3>Cosa si aggiorna da solo</h3>
+            <p class="muted">Il sito è pensato per richiedere poca manutenzione: si ricostruisce da solo ogni lunedì, e ogni volta ricalcola tutto ciò che può cambiare nel tempo.</p>
+            <ul class="auto-list">
+              <li><strong>Pubblicazioni</strong>: scaricate da <a href="https://openalex.org" rel="noopener" target="_blank">OpenAlex</a>, la banca dati aperta della ricerca, a partire dagli ORCID dei ricercatori. Un nuovo articolo compare entro una settimana, anche nella scheda personale di ogni autore.</li>
+              <li><strong>Stato dei progetti</strong>: un progetto è “in corso” fino al suo anno di fine, poi passa da solo tra i “conclusi”. Per aggiungerne uno bastano titolo, anni, responsabile e testi: non va assegnato a nessuna categoria.</li>
+              <li><strong>Numeri della home</strong> (progetti in corso, pubblicazioni, persone, alumni): contati dai contenuti stessi. Se si aggiunge una persona o un progetto, il numero cambia di conseguenza; non ci sono cifre scritte a mano.</li>
+              <li><strong>Collegamenti tra pagine</strong>: i progetti guidati da ogni ricercatore e le sue pubblicazioni compaiono da soli nella sua scheda.</li>
+            </ul>
+            <p class="muted">Restano da aggiornare a mano solo le cose che il sito non può sapere: nuove persone, nuovi progetti, news.</p>
           </div>
         </div>
       </div>
@@ -476,6 +482,8 @@ git push`}</code></pre>
   .domain, .auto { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.5rem; }
   .domain :global(svg), .auto :global(svg) { flex: none; color: var(--teal-ink); }
   .domain p, .auto p { margin: 0; }
+  .auto-list { margin: .75rem 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+  .auto p + .auto-list + p { margin-top: .25rem; }
 
   .astro { display: grid; gap: 1.5rem; margin-top: 1rem; }
   @media (min-width: 900px) { .astro { grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start; } }
