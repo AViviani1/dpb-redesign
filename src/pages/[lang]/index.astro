@@ -33,7 +33,7 @@ const fmtDate = (d: string) => {
     : 'We study how human relationships shape development, from pregnancy through the first thousand days. IRCCS Mondino Foundation & University of Pavia.'}
 >
   <!-- HERO -->
-  <section class="hero">
+  <section class="masthead-band">
     <div class="wrap">
       <div class="masthead">
         <img class="logo" src={asset('img/brand/logo-t.webp')} alt="dpb lab – IRCCS Mondino Foundation &amp; University of Pavia" width="480" height="451" fetchpriority="high" />
@@ -47,6 +47,11 @@ const fmtDate = (d: string) => {
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="hero">
+    <div class="wrap">
       <div class="hero-grid">
         <div class="hero-text">
           <p class="lead">
@@ -184,13 +189,15 @@ const fmtDate = (d: string) => {
 </Base>
 
 <style>
-  .hero { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.5rem); overflow-x: clip; }
+  /* Fascia bianca con logo e nome del lab, come le card “Siete genitori?” (colore --paper di ogni tema) */
+  .masthead-band { background: var(--paper); border-bottom: 1px solid var(--line); padding-block: clamp(1.5rem, 4vw, 2.75rem); }
+  .hero { padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(1.5rem, 4vw, 2.5rem); overflow-x: clip; }
   /* Come nel sito originale: logo completo a sinistra, nome del lab a destra */
-  .masthead { display: grid; grid-template-columns: clamp(96px, 22vw, 190px) minmax(0, 1fr); gap: clamp(1rem, 4vw, 2.75rem); align-items: center; margin-bottom: clamp(1.75rem, 5vw, 3rem); }
+  .masthead { display: grid; grid-template-columns: clamp(96px, 22vw, 190px) minmax(0, 1fr); gap: clamp(1rem, 4vw, 2.75rem); align-items: center; }
   .masthead .logo { width: 100%; height: auto; }
   :global(html[data-theme="scuro"]) .masthead .logo { background: #f6f1e7; border-radius: 18px; padding: 8%; }
   .masthead h1 { font-size: clamp(1.4rem, 4.6vw, 2.9rem); margin-bottom: .3em; overflow-wrap: break-word; hyphens: auto; }
-  .hero h1 em { font-style: italic; color: var(--head-em); font-weight: 500; }
+  .masthead h1 em { font-style: italic; color: var(--head-em); font-weight: 500; }
   .inst { font-weight: 700; color: var(--ink); margin: 0 0 .15rem; font-size: clamp(.92rem, 2.2vw, 1.15rem); }
   .motto { margin: 0; color: var(--coral-ink); font-size: clamp(.8rem, 1.8vw, .95rem); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
   .director { display: flex; align-items: center; gap: .65rem; margin: 1rem 0 0; font-size: .95rem; color: var(--ink-2); }

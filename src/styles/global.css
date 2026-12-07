@@ -22,6 +22,9 @@
   --head-em: var(--teal-ink); /* parola evidenziata nei titoli */
   --btn: var(--ink);         /* pulsanti principali, menu, selettore lingua */
   --btn-hover: var(--teal-ink);
+  --cta: var(--coral);        /* pulsante “Per le famiglie” e inviti all'azione */
+  --cta-hover: var(--coral-ink);
+  --cta-text: #fff;
   --footer-bg: #2a2d2e;
   --gold-soft: #f1e6c8;
   --gold-ink: #7a5a12;
@@ -92,8 +95,8 @@ p { margin: 0 0 1em; }
 @media (hover: hover) { .btn:hover { transform: translateY(-1px); } }
 .btn--primary { background: var(--btn); color: var(--cream); }
 .btn--primary:hover { background: var(--btn-hover); color: var(--cream); }
-.btn--coral { background: var(--coral); color: #fff; }
-.btn--coral:hover { background: var(--coral-ink); color: #fff; }
+.btn--coral { background: var(--cta); color: var(--cta-text); }
+.btn--coral:hover { background: var(--cta-hover); color: var(--cta-text); }
 .btn--ghost { border-color: var(--ink); color: var(--ink); background: transparent; }
 .btn--ghost:hover { background: var(--ink); color: var(--cream); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
