@@ -39,16 +39,16 @@ export const themes: { id: string; label: string; p?: Palette }[] = [
     ink: '#33363b', ink2: '#5b5f66', coral: '#cf8a93', coralInk: '#9c4855', coralSoft: '#f5e0e3', line: '#e6ddd0',
     footer: '#3a3f44', goldSoft: '#f3e8cf', goldInk: '#77591a',
     head: '#3f665a', headEm: '#9c4855', btn: '#3f665a', btnHover: '#9c4855', cta: '#9c4855', ctaHover: '#7d3743' } },
-  { id: 'terracotta', label: 'Salvia e terracotta', p: {
-    cream: '#f3f1ea', cream2: '#e7e4d9', paper: '#fbfaf6', teal: '#7a9473', tealSoft: '#e0e8dc', tealInk: '#465f40',
-    ink: '#2b2f2a', ink2: '#555b54', coral: '#c86b45', coralInk: '#9c4a29', coralSoft: '#f3ddd2', line: '#dcd8cb',
-    footer: '#2b2f2a', goldSoft: '#eee5cc', goldInk: '#6e5418',
-    head: '#465f40', headEm: '#9c4a29', btn: '#465f40', btnHover: '#9c4a29', cta: '#a14f2c', ctaHover: '#7f3c20' } },
-  { id: 'accademico', label: 'Blu accademico', p: {
-    cream: '#f7f7f5', cream2: '#ecedf0', paper: '#ffffff', teal: '#4a6fa5', tealSoft: '#dfe6f2', tealInk: '#1e3a66',
-    ink: '#1b1f27', ink2: '#4f5663', coral: '#c8963e', coralInk: '#835b14', coralSoft: '#f4e8cf', line: '#dcdfe5',
-    footer: '#1e3a66', goldSoft: '#f1e6c8', goldInk: '#7a5a12',
-    head: '#1e3a66', headEm: '#835b14', btn: '#1e3a66', btnHover: '#835b14', cta: '#835b14', ctaHover: '#664610' } },
+  { id: 'foresta', label: 'Verde foresta', p: {
+    cream: '#f2f6f0', cream2: '#e3ece0', paper: '#ffffff', teal: '#4f9a4f', tealSoft: '#dbeed8', tealInk: '#006400',
+    ink: '#1c261c', ink2: '#4a5649', coral: '#a8642a', coralInk: '#7f4812', coralSoft: '#f4e7d6', line: '#d3e0cf',
+    footer: '#0f3814', goldSoft: '#eee8cc', goldInk: '#6a5415',
+    head: '#006400', headEm: '#008000', btn: '#008000', btnHover: '#005a00', cta: '#7f4812', ctaHover: '#633810' } },
+  { id: 'accademico', label: 'Blu accademico (blu e giallo)', p: {
+    cream: '#eaf3fc', cream2: '#dbe9f7', paper: '#ffffff', teal: '#4a7fc1', tealSoft: '#d3e4f6', tealInk: '#1e4a85',
+    ink: '#14213d', ink2: '#45526b', coral: '#2f6fb3', coralInk: '#1d5596', coralSoft: '#fffbc2', line: '#cddff1',
+    footer: '#14213d', goldSoft: '#fff7b0', goldInk: '#5c5200',
+    head: '#14213d', headEm: '#1e4a85', btn: '#1e4a85', btnHover: '#14213d', cta: '#fff700', ctaHover: '#ffe600', ctaText: '#14213d' } },
   { id: 'pastello', label: 'Pastello (infanzia)', p: {
     cream: '#fff9f2', cream2: '#fdeee0', paper: '#ffffff', teal: '#7bb3c9', tealSoft: '#def0f6', tealInk: '#2b6880',
     ink: '#2e3440', ink2: '#5a6170', coral: '#f0a050', coralInk: '#9c5512', coralSoft: '#fde5cc', line: '#f0e2d2',
